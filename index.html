@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>New-account tax form link</title>
+<meta name="claude:search" content="A clean customer-facing mockup of B&C Industries' new-account link. A salesperson's link opens a short, branded step-by-step form: company, ship-to address, how the products are used, then the right state sales tax exemption form is picked, previewed, and signed in a highlighted sign-here box. Warm off-white page, orange accents, charcoal text, progress bar across the top, signature pad, and a thank-you screen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F7F4EF;--card:#ffffff;--ink:#1F2A33;--mute:#5E6873;--line:#E4DED4;--soft:#FBF8F3;--or:#C0581E;--orDk:#A44A18;--orSoft:#FBEFE7;--gr:#5E8F2E;--grSoft:#EEF5E6;--bad:#B42318}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
+.demo{background:var(--ink);color:#F7F4EF;font-size:13.5px}
+.demo .in{max-width:760px;margin:0 auto;padding:8px 18px;display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap}
+.demo b{font-weight:600}
+.demo button{background:transparent;color:#F7F4EF;border:1px solid #56626d;border-radius:6px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer;min-height:32px}
+.demo button.on{background:#F7F4EF;color:var(--ink);border-color:#F7F4EF}
+.demo .sp{flex:1}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px 60px}
+.brand{display:flex;align-items:center;gap:12px;padding:26px 0 18px}
+.mark{width:46px;height:46px;border-radius:10px;background:var(--or);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;letter-spacing:-.02em}
+.brand .nm{font-weight:800;font-size:19px;line-height:1.1}
+.brand .tg{font-size:13px;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;box-shadow:0 1px 2px rgba(31,42,51,.04),0 8px 24px rgba(31,42,51,.05)}
+@media(max-width:560px){.card{padding:20px 16px;border-radius:12px}}
+h1{font-size:clamp(24px,4.4vw,30px);line-height:1.15;margin:0 0 6px;font-weight:800;letter-spacing:-.015em}
+h2{font-size:19px;line-height:1.25;margin:0 0 4px;font-weight:700}
+.lead{color:var(--mute);margin:0 0 22px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 22px;padding:0;list-style:none}
+.steps li{font-size:12.5px;color:var(--mute);font-weight:500}
+.steps li::before{content:"";display:block;height:5px;border-radius:3px;background:var(--line);margin-bottom:7px}
+.steps li.done::before,.steps li.on::before{background:var(--or)}
+.steps li.on{color:var(--ink);font-weight:700}
+@media(max-width:480px){.steps li span{display:none}}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.full{grid-column:1/-1}
+@media(max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}}
+label,.lab{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+label small,.lab small{font-weight:400;color:var(--mute)}
+input,select{width:100%;font:inherit;font-size:16px;padding:11px 13px;border:1px solid #D6CFC3;border-radius:10px;background:#fff;color:var(--ink);min-height:46px}
+input:focus,select:focus{outline:none;border-color:var(--or);box-shadow:0 0 0 3px rgba(192,88,30,.18)}
+button:focus-visible,canvas:focus-visible,.opt:focus-within{outline:3px solid rgba(192,88,30,.45);outline-offset:2px}
+.opts{display:grid;gap:8px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1px solid #D6CFC3;border-radius:10px;padding:12px 14px;cursor:pointer;background:#fff;font-weight:500;font-size:15px;margin:0}
+.opt input{width:18px;min-height:18px;height:18px;margin:2px 0 0;accent-color:var(--or);flex:none}
+.opt:has(input:checked){border-color:var(--or);background:var(--orSoft)}
+.opt small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.q{margin-top:18px}
+.btns{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:26px;flex-wrap:wrap}
+button.pri,button.sec{font:inherit;font-weight:700;border-radius:10px;padding:12px 22px;min-height:48px;cursor:pointer}
+button.pri{background:var(--or);color:#fff;border:1px solid var(--or)}
+button.pri:hover{background:var(--orDk)}
+button.sec{background:#fff;color:var(--ink);border:1px solid #D6CFC3}
+.err{color:var(--bad);font-size:14px;margin-top:10px}
+.hint{font-size:13px;color:var(--mute);margin:5px 0 0}
+.hidden{display:none!important}
+.note{border-radius:12px;padding:14px 16px;margin-bottom:12px;font-size:15px}
+.note b{display:block;margin-bottom:2px}
+.note.ok{background:var(--grSoft);border:1px solid #D3E4C0}
+.note.warn{background:var(--orSoft);border:1px solid #F1D3BF}
+.formpick{display:flex;align-items:center;gap:14px;border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.formpick .ic{width:40px;height:48px;flex:none;border-radius:4px;background:#fff;border:1px solid #D6CFC3;position:relative}
+.formpick .ic::after{content:"";position:absolute;left:8px;right:8px;top:12px;height:18px;background:repeating-linear-gradient(#D6CFC3 0 2px,transparent 2px 6px)}
+.formpick .t{font-weight:700;line-height:1.3}
+.formpick .s{font-size:13px;color:var(--mute)}
+.formpick .sp{flex:1}
+.link{background:none;border:0;color:var(--or);font:inherit;font-weight:600;cursor:pointer;padding:6px 0;text-decoration:underline;text-underline-offset:3px;min-height:36px}
+.sheet{background:#fff;color:#111;border:1px solid #CFC8BC;border-radius:6px;padding:22px;font-size:13.5px;line-height:1.45;margin:4px 0 14px;font-family:Georgia,"Times New Roman",serif}
+.sheet h3{margin:0;font-size:16px;font-family:Inter,system-ui,sans-serif}
+.sheet .fno{font-size:11.5px;color:#666;font-family:Inter,system-ui,sans-serif}
+.sheet .blk{border-top:1px solid #ccc;margin-top:12px;padding-top:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
+.sheet .blk span{display:block;font-size:10.5px;color:#666;font-family:Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.sheet .blk b{font-weight:600;overflow-wrap:anywhere}
+.sheet .chk{margin-top:12px}
+.sheet .sigline{display:grid;grid-template-columns:2fr 1.4fr 1fr;gap:14px;margin-top:16px;align-items:end}
+.sheet .sigline div{border-bottom:1px solid #333;min-height:44px;position:relative;padding-bottom:2px}
+.sheet .sigline img{max-height:42px;max-width:100%;display:block}
+.sheet .sigline span{position:absolute;bottom:-17px;font-size:10.5px;color:#666;font-family:Inter,system-ui,sans-serif}
+.sheet .yel{background:#FFF3B0}
+@media(max-width:560px){.sheet .blk,.sheet .sigline{grid-template-columns:minmax(0,1fr)}}
+.signbox{margin-top:18px;border:2px solid var(--or);border-radius:14px;padding:20px;background:#fff;position:relative}
+.signbox .flag{position:absolute;top:-13px;left:16px;background:var(--or);color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:.03em}
+canvas{width:100%;height:160px;background:#FFFDF8;border:1px dashed #C9BFAF;border-radius:10px;touch-action:none;display:block;cursor:crosshair}
+.padrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap}
+.file{border:1px dashed #C9BFAF;border-radius:10px;padding:14px;background:#FFFDF8}
+.file input{border:0;padding:0;min-height:0;background:transparent}
+.done{text-align:center;padding:10px 0 4px}
+.tick{width:64px;height:64px;border-radius:50%;background:var(--grSoft);color:var(--gr);display:grid;place-items:center;margin:0 auto 14px;font-size:30px;font-weight:800}
+.mail{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:16px;font-size:14.5px;text-align:left;margin-top:16px}
+.mail p{margin:4px 0}
+.mail .k{color:var(--mute);display:inline-block;min-width:5.5em}
+details.rep{margin-top:18px;text-align:left}
+details.rep summary{cursor:pointer;font-weight:600;color:var(--mute);font-size:14px;padding:6px 0}
+.foot{text-align:center;font-size:12.5px;color:var(--mute);margin-top:22px}
+.linkbox{font-family:ui-monospace,Menlo,monospace;font-size:14px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-wrap:anywhere;margin-top:14px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.tbl th,.tbl td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{font-size:12.5px;color:var(--mute);font-weight:600}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="demo"><div class="in">
+  <span><b>Preview only.</b> Nothing is sent or saved.</span>
+  <span class="sp"></span>
+  <button id="vCust" class="on">Customer view</button>
+  <button id="vRep">Salesperson view</button>
+  <button id="vRules">Form rules</button>
+  <button id="fillDemo">Fill a sample customer</button>
+</div></div>
+
+<div class="wrap">
+  <div class="brand"><div class="mark" aria-hidden="true">B&amp;C</div><div><div class="nm">B&amp;C Industries</div><div class="tg">Packaging supplies · New account setup</div></div></div>
+
+  <!-- SALESPERSON -->
+  <section id="repView" class="hidden">
+    <div class="card">
+      <h1>Your new-account link</h1>
+      <p class="lead">Type your email once. Send the link to any new customer, and the signed tax form comes back to you.</p>
+      <label for="repEmail">Your B&amp;C email</label>
+      <input id="repEmail" type="email" autocomplete="email" placeholder="name@bcpkg.com">
+      <div id="repErr" class="err"></div>
+      <div class="btns" style="justify-content:flex-start"><button class="pri" id="mkLink">Create my link</button></div>
+      <div id="linkOut" class="hidden">
+        <div class="linkbox" id="linkText"></div>
+        <p class="hint">Example address. The real one is set when the link goes live.</p>
+        <div class="btns" style="justify-content:flex-start"><button class="sec" id="copyLink">Copy link</button><button class="pri" id="openCust">See what the customer sees</button><span id="copyNote" class="hint"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RULES -->
+  <section id="rulesView" class="hidden">
+    <div class="card">
+      <h1>Which form goes with which state</h1>
+      <p class="lead" id="rulesSrc"></p>
+      <div id="rulesOut"></div>
+    </div>
+  </section>
+
+  <!-- CUSTOMER -->
+  <section id="custView">
+    <div class="card">
+      <ol class="steps" id="steps" aria-label="Progress">
+        <li class="on">1<span> · Your company</span></li><li>2<span> · Shipping</span></li><li>3<span> · Your business</span></li><li>4<span> · Review and sign</span></li>
+      </ol>
+
+      <div id="s1">
+        <h1>Welcome to B&amp;C</h1>
+        <p class="lead" id="hello">Let's set up your account. It takes about two minutes.</p>
+        <div class="grid">
+          <div class="full"><label for="co">Company legal name</label><input id="co" autocomplete="organization"></div>
+          <div><label for="ce">Email</label><input id="ce" type="email" autocomplete="email"></div>
+          <div><label for="cp">Phone</label><input id="cp" type="tel" autocomplete="tel"></div>
+        </div>
+        <label style="margin-top:18px">How should we handle sales tax?</label>
+        <div class="opts" id="txBox">
+          <label class="opt"><input type="radio" name="tx" value="exempt" checked><span>We're tax-exempt<small>We'll help you pick and sign the right exemption form</small></span></label>
+          <label class="opt"><input type="radio" name="tx" value="taxable"><span>I will pay tax, make my account taxable<small>No form needed. We'll charge sales tax on your orders</small></span></label>
+        </div>
+        <div id="e1" class="err"></div>
+        <div class="btns"><span></span><button class="pri" data-next="2">Continue</button></div>
+      </div>
+
+      <div id="s2" class="hidden">
+        <h1>Where should we ship?</h1>
+        <p class="lead">Sales tax follows the ship-to address, not your billing address.</p>
+        <div class="grid">
+          <div class="full"><label for="sa">Street address</label><input id="sa" autocomplete="address-line1"></div>
+          <div class="full"><label for="sc">City</label><input id="sc" autocomplete="address-level2"></div>
+          <div><label for="ss">State</label><select id="ss" autocomplete="address-level1"></select></div>
+          <div><label for="sz">ZIP code</label><input id="sz" inputmode="numeric" autocomplete="postal-code"></div>
+        </div>
+        <div class="q"><span class="lab">Will you ever pick up orders at our warehouse? <small>Pickups are taxed by the warehouse's state, so they need that state's form too.</small></span>
+          <div class="opts" id="puBox" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+            <label class="opt"><input type="radio" name="pu" value="" checked> No</label>
+            <label class="opt"><input type="radio" name="pu" value="NJ"> Yes, in NJ</label>
+            <label class="opt"><input type="radio" name="pu" value="PA"> Yes, in PA</label>
+          </div></div>
+        <div id="e2" class="err"></div>
+        <div class="btns"><button class="sec" data-back="1">Back</button><button class="pri" data-next="3">Continue</button></div>
+      </div>
+
+      <div id="s3" class="hidden">
+        <h1>Tell us about your business</h1>
+        <p class="lead">This tells us which tax exemption form applies to you.</p>
+        <label for="bt">What best describes your business?</label>
+        <select id="bt"><option value="">Choose one</option><option value="mfr">Manufacturer</option><option value="retail">Retailer or online store</option><option value="whsl">Wholesaler or distributor</option><option value="3pl">3PL or fulfillment warehouse</option><option value="np">Non-profit organization</option><option value="restaurant">Restaurant or food service</option><option value="other">Other</option></select>
+        <div class="q"><span class="lab">What will you use our products for?</span>
+          <div class="opts" id="useBox">
+            <label class="opt"><input type="radio" name="use" value="resale"><span>Reselling them<small>You sell the boxes and supplies to your own customers as they are</small></span></label>
+            <label class="opt"><input type="radio" name="use" value="pack"><span>Packaging the products we sell<small>Boxes, mailers and fill that go out with your products</small></span></label>
+            <label class="opt"><input type="radio" name="use" value="mfg"><span>Making our products<small>Materials that become part of something you manufacture</small></span></label>
+            <label class="opt"><input type="radio" name="use" value="mach"><span>Running our manufacturing<small>Machinery or equipment used on your production line</small></span></label>
+            <label class="opt"><input type="radio" name="use" value="food"><span>Take-out food containers<small>Cups, lids and wrappers for food that leaves your restaurant (Massachusetts)</small></span></label>
+            <label class="opt"><input type="radio" name="use" value="np"><span>Our non-profit's own use<small>New Jersey and New York</small></span></label>
+            <label class="opt"><input type="radio" name="use" value="none"><span>None of these<small>We'll pay sales tax</small></span></label>
+          </div></div>
+        <div id="regBox"></div>
+        <div id="e3" class="err"></div>
+        <div class="btns"><button class="sec" data-back="2">Back</button><button class="pri" data-next="4">Continue</button></div>
+      </div>
+
+      <div id="s4" class="hidden">
+        <h1 id="s4h">Review and sign</h1>
+        <p class="lead" id="s4lead"></p>
+        <div id="notes"></div>
+        <div id="formArea">
+          <div id="picks"></div>
+          <div class="signbox" id="signbox">
+            <span class="flag" id="flag">SIGN HERE</span>
+            <div class="grid">
+              <div class="full" id="fields"></div>
+              <div class="full grid" id="padWrap" style="gap:14px 16px">
+                <div><label for="cn">Printed name <small>goes next to your signature</small></label><input id="cn" autocomplete="name"></div>
+                <div><label for="ct">Title</label><input id="ct" autocomplete="organization-title" placeholder="Owner, Manager..."></div>
+                <div class="full"><label for="sig">Your signature <small>draw with your finger or mouse</small></label>
+                <canvas id="sig" tabindex="0" aria-label="Signature pad"></canvas>
+                <div class="padrow"><span class="hint" style="margin:0">The state form needs your printed name and title beside the signature.</span><button class="link" id="clr">Clear</button></div>
+              </div></div>
+            </div>
+          </div>
+        </div>
+        <div id="e4" class="err"></div>
+        <div class="btns"><button class="sec" data-back="3">Back</button><button class="pri" id="submit">Sign and finish</button></div>
+      </div>
+
+      <div id="s5" class="hidden">
+        <div class="done">
+          <div class="tick" aria-hidden="true">✓</div>
+          <h1 id="doneH">You're all set</h1>
+          <p class="lead" id="doneP" style="margin-bottom:0"></p>
+        </div>
+        <details class="rep"><summary>Preview: what your salesperson receives</summary><div class="mail" id="mailOut"></div></details>
+        <div class="btns" style="justify-content:center"><button class="sec" id="again">Start over</button></div>
+      </div>
+    </div>
+    <p class="foot">B&amp;C Industries · 738 Schuyler Ave, Lyndhurst, NJ 07071<br>Questions? Reply to your salesperson's email.</p>
+  </section>
+</div>
+
+<script>
+{
+const SRC = "From Hershel's Sales Tax Exemption Forms Guide in Trainual. The ship-to state decides the form, pickups also need the warehouse state's form, and each form covers one state. \"Registered\" means a location, employees or inventory in that state, including stock at a 3PL. The multi-state SST form is still coming soon, so those cases go to the tax department.";
+/* k: sign = preview and sign, copy = upload a copy of their certificate, reg = must register in that state first,
+   tax = no exemption, ask = tax department follows up. id: label, hint, req. */
+const S = (form, title, box, id, extra) => ({k:"sign", form, title, box, id, ...(extra||{})});
+const C = (form, title, id) => ({k:"copy", form, title, id});
+const REG = {k:"reg"}, TAX = {k:"tax"}, ASK = (why) => ({k:"ask", why});
+const ID = (label, hint, req = true) => ({label, hint, req});
+const HOME = ID("Your home-state resale or sales tax number", "From the state where you are registered, plus the state's name");
+
+const RULES = {
+ CA:{name:"California",
+  resale:{in:S("CDTFA-230","California Resale Certificate","Line 5: property purchased for resale",ID("California seller's permit","Format SR XX NNN-NNNNNN")),out:REG},
+  pack:{in:S("CDTFA-230","California Resale Certificate","Line 5: packaging for products sold",ID("California seller's permit","Format SR XX NNN-NNNNNN")),out:REG},
+  mfg:{in:ASK("not covered in the guide"),out:ASK("not covered in the guide")},
+  mach:{in:S("CDTFA-230-M","California Partial Exemption Certificate, Manufacturing","Manufacturing and research equipment (partial exemption)",ID("California seller's permit, if you have one","",false)),out:S("CDTFA-230-M","California Partial Exemption Certificate, Manufacturing","Manufacturing and research equipment (partial exemption)",ID("Seller's permit, if you have one","",false))}},
+ FL:{name:"Florida",
+  resale:{in:C("DR-13","Florida Annual Resale Certificate",ID("Annual Resale Certificate number","Format NN-NNNNNNNNNN-N. Upload this year's copy; it expires Dec 31.")),out:REG},
+  pack:{in:C("DR-13","Florida Annual Resale Certificate",ID("Annual Resale Certificate number","Format NN-NNNNNNNNNN-N. Upload this year's copy; it expires Dec 31.")),out:REG},
+  mfg:{in:ASK("not covered in the guide"),out:ASK("not covered in the guide")},
+  mach:{in:S("FL M&E","Florida Industrial Machinery and Equipment Certificate","Industrial machinery and equipment",null,{start:true}),out:REG}},
+ GA:{name:"Georgia",
+  resale:{in:S("ST-5","Georgia Sales Tax Certificate of Exemption","Box 1: resale",ID("Georgia sales and use tax number","Format NNN-NNNNNN. A contractor (214) number isn't valid.")),out:S("ST-4","Georgia Out-of-State Purchaser's Certificate","Resale, no Georgia nexus",HOME)},
+  mfg:{in:S("ST-5M","Georgia Manufacturer's Certificate of Exemption","Box 1 or 2: materials for manufacturing (NAICS 31-33 or 21)",ID("Georgia sales and use tax number","Format NNN-NNNNNN")),out:REG},
+  pack:{in:S("ST-5","Georgia Sales Tax Certificate of Exemption","Box 5: packaging",null,{mfrAlt:"Manufacturers use ST-5M box 3"}),out:S("ST-5","Georgia Sales Tax Certificate of Exemption","Box 5: packaging",null)},
+  mach:{in:S("ST-5M","Georgia Manufacturer's Certificate of Exemption","Box 4: machinery (parts box 5)",ID("Georgia sales and use tax number","Format NNN-NNNNNN")),out:REG}},
+ IL:{name:"Illinois",
+  resale:{in:S("CRT-61","Illinois Certificate of Resale","Resale, blanket",ID("Illinois Account ID","Format NNNN-NNNN. B&C checks it on MyTax Illinois.")),out:REG},
+  pack:{in:S("CRT-61","Illinois Certificate of Resale","Packaging supplies, blanket",ID("Illinois Account ID","Format NNNN-NNNN. B&C checks it on MyTax Illinois.")),out:REG},
+  mfg:{in:ASK("not covered in the guide"),out:ASK("not covered in the guide")},
+  mach:{in:S("ST-587","Illinois Equipment Exemption Certificate","Manufacturing machinery and equipment",ID("Illinois Account ID, FEIN or SSN","FEIN format NN-NNNNNNN")),out:S("ST-587","Illinois Equipment Exemption Certificate","Manufacturing machinery and equipment",ID("FEIN","Format NN-NNNNNNN"))}},
+ KY:{name:"Kentucky",
+  resale:{in:S("51A105","Kentucky Resale Certificate","Resale, blanket",ID("Kentucky sales and use tax permit","9 digits")),out:S("51A105","Kentucky Resale Certificate","Resale, blanket, nonresident",HOME)},
+  pack:{in:S("51A105","Kentucky Resale Certificate","Packaging, blanket",ID("Kentucky sales and use tax permit","9 digits")),out:S("51A105","Kentucky Resale Certificate","Packaging, blanket, nonresident",HOME)},
+  mfg:{in:ASK("not covered in the guide"),out:ASK("not covered in the guide")},
+  mach:{in:S("51A111","Kentucky Machinery for New and Expanded Industry Certificate","New or expanded industry machinery",ID("Kentucky sales and use tax permit","9 digits")),out:REG}},
+ MA:{name:"Massachusetts",
+  resale:{in:S("ST-4","Massachusetts Sales Tax Resale Certificate","Resale",ID("Massachusetts Account ID or FEIN","Needs an active Massachusetts vendor registration")),out:REG},
+  pack:{in:S("ST-4","Massachusetts Sales Tax Resale Certificate","Packaging for products sold",ID("Massachusetts Account ID or FEIN","Needs an active Massachusetts vendor registration")),out:REG},
+  mfg:{in:S("ST-12","Massachusetts Exempt Use Certificate","Line 01: materials for manufacturing",ID("FEIN, if you have one","",false)),out:S("ST-12","Massachusetts Exempt Use Certificate","Line 01: materials for manufacturing",ID("FEIN, if you have one","",false))},
+  mach:{in:S("ST-12","Massachusetts Exempt Use Certificate","Line 02, B-3: manufacturing machinery",ID("FEIN, if you have one","",false)),out:S("ST-12","Massachusetts Exempt Use Certificate","Line 02, B-3: manufacturing machinery",ID("FEIN, if you have one","",false))},
+  food:{in:S("ST-12EC","Massachusetts Exempt Use Certificate, Eating Establishments","Off-premises cups, lids and wrappers",ID("FEIN","Format NN-NNNNNNN")),out:REG}},
+ MD:{name:"Maryland",
+  resale:{in:S("MD Resale","Maryland Resale Certificate","Resale, blanket",ID("Maryland sales and use tax number","8 digits starting with 0 or 1. FEIN or another state's number isn't valid.")),out:REG},
+  pack:{in:S("MD Resale","Maryland Resale Certificate","Packaging, blanket",ID("Maryland sales and use tax number","8 digits starting with 0 or 1. FEIN or another state's number isn't valid.")),out:REG},
+  mfg:{in:ASK("not covered in the guide"),out:ASK("not covered in the guide")},
+  mach:{in:ASK("Maryland uses a production statement, not a state form"),out:ASK("Maryland uses a production statement, not a state form")}},
+ NJ:{name:"New Jersey",
+  resale:{in:S("ST-3","New Jersey Resale Certificate","Reason: resale",ID("New Jersey Certificate of Authority number","Format NNN-NNN-NNN/NNN")),out:S("ST-3NR","New Jersey Resale Certificate for Non-New Jersey Vendors","Reason: resale",ID("FEIN or home-state tax number",""))},
+  mfg:{in:S("ST-3","New Jersey Resale Certificate","Reason: becomes a component part of a product",ID("New Jersey Certificate of Authority number","Format NNN-NNN-NNN/NNN")),out:S("ST-3NR","New Jersey Resale Certificate for Non-New Jersey Vendors","Reason: becomes a component part of a product",ID("FEIN or home-state tax number",""))},
+  pack:{in:S("ST-4","New Jersey Exempt Use Certificate","N.J.S.A. 54:32B-8.15, packaging our products for delivery to customers",ID("New Jersey Certificate of Authority number","Format NNN-NNN-NNN/NNN")),out:S("ST-4","New Jersey Exempt Use Certificate","N.J.S.A. 54:32B-8.15, Eligible Nonregistered Purchaser",ID("FEIN","Format NN-NNNNNNN"))},
+  mach:{in:S("ST-4","New Jersey Exempt Use Certificate","N.J.S.A. 54:32B-8.13a, manufacturing machinery",ID("New Jersey Certificate of Authority number","Format NNN-NNN-NNN/NNN")),out:S("ST-4","New Jersey Exempt Use Certificate","N.J.S.A. 54:32B-8.13a, Eligible Nonregistered Purchaser",ID("FEIN","Format NN-NNNNNNN"))},
+  np:{in:C("ST-5","New Jersey Exempt Organization Certificate",ID("Exempt organization number","Upload the ST-5 that New Jersey issued to your organization")),out:C("ST-5","New Jersey Exempt Organization Certificate",ID("Exempt organization number","Upload the ST-5 that New Jersey issued to your organization"))}},
+ NV:{name:"Nevada",
+  resale:{in:S("TAX-F005","Nevada Resale Certificate","Resale",ID("Nevada seller's permit","10 digits")),out:S("TAX-F005","Nevada Resale Certificate","Resale; not required to hold a Nevada permit",null)},
+  pack:{in:S("TAX-F005","Nevada Resale Certificate","Packaging",ID("Nevada seller's permit","10 digits")),out:S("TAX-F005","Nevada Resale Certificate","Packaging; not required to hold a Nevada permit",null)},
+  mfg:{in:ASK("not covered in the guide"),out:ASK("not covered in the guide")},
+  mach:{in:TAX,out:TAX}},
+ NY:{name:"New York",
+  resale:{in:S("ST-120","New York Resale Certificate","Part 1, box A",ID("New York sales tax ID (Certificate of Authority)","Usually your FEIN")),out:S("ST-120","New York Resale Certificate","Part 2, box D or E",ID("Home-state resale number","Or write: not applicable",false))},
+  mfg:{in:S("ST-120","New York Resale Certificate","Part 1, box A: becomes part of a product",ID("New York sales tax ID (Certificate of Authority)","Usually your FEIN")),out:S("ST-120","New York Resale Certificate","Part 2, box E",ID("Home-state resale number","Or write: not applicable",false))},
+  pack:{in:S("ST-121","New York Exempt Use Certificate","Item M: packaging",ID("New York sales tax ID","")),out:S("ST-121","New York Exempt Use Certificate","Item M: packaging",null)},
+  mach:{in:S("ST-121","New York Exempt Use Certificate","Item A: production machinery",ID("New York sales tax ID","")),out:REG},
+  np:{in:S("ST-119.1","New York Exempt Organization Exempt Purchase Certificate","Purchases by an exempt organization",ID("New York exempt organization number","Format EX-NNNNNN")),out:S("ST-119.1","New York Exempt Organization Exempt Purchase Certificate","Purchases by an exempt organization",ID("New York exempt organization number","Format EX-NNNNNN"))}},
+ OH:{name:"Ohio",
+  resale:{in:S("STEC B","Ohio Sales and Use Tax Blanket Exemption Certificate","Resale, R.C. 5739.01(E)",ID("Ohio vendor's license, if you have one","Format NN-NNNNNN",false))},
+  mfg:{in:S("STEC B","Ohio Sales and Use Tax Blanket Exemption Certificate","Materials incorporated into a product for sale, R.C. 5739.02(B)(42)(a)",ID("Ohio vendor's license, if you have one","Format NN-NNNNNN",false))},
+  pack:{in:S("STEC B","Ohio Sales and Use Tax Blanket Exemption Certificate","Packaging, R.C. 5739.02(B)(15)",ID("Ohio vendor's license, if you have one","Format NN-NNNNNN",false),{only:["mfr","retail"]})},
+  mach:{in:S("STEC B","Ohio Sales and Use Tax Blanket Exemption Certificate","Machinery used in manufacturing, R.C. 5739.02(B)(42)(g)",ID("Ohio vendor's license, if you have one","Format NN-NNNNNN",false))}},
+ PA:{name:"Pennsylvania",
+  resale:{in:S("REV-1220","Pennsylvania Exemption Certificate","Box 3: resale",ID("Pennsylvania sales tax license","8 digits, not the 11-digit myPATH number")),out:S("REV-1220","Pennsylvania Exemption Certificate","Box 3 and box 8: no place of business, employees or inventory in PA",HOME)},
+  mfg:{in:S("REV-1220","Pennsylvania Exemption Certificate","Box 3: becomes part of a product",ID("Pennsylvania sales tax license","8 digits, not the 11-digit myPATH number")),out:S("REV-1220","Pennsylvania Exemption Certificate","Box 3 and box 8: no place of business, employees or inventory in PA",HOME)},
+  pack:{in:S("REV-1220","Pennsylvania Exemption Certificate","Box 5: packaging",ID("Pennsylvania sales tax license","8 digits, not the 11-digit myPATH number")),out:S("REV-1220","Pennsylvania Exemption Certificate","Box 5 and box 8: no place of business, employees or inventory in PA",HOME)},
+  mach:{in:S("REV-1220","Pennsylvania Exemption Certificate","Box 1: manufacturing operation",ID("Pennsylvania sales tax license","8 digits")),out:S("REV-1220","Pennsylvania Exemption Certificate","Box 1: manufacturing operation",ID("EIN","Format NN-NNNNNNN"))}},
+ TX:{name:"Texas",
+  resale:{in:S("01-339","Texas Sales and Use Tax Resale Certificate","Front: resale",ID("Texas sales tax permit","11 digits starting with 1 or 3. FEIN or SSN isn't valid.")),out:S("01-339","Texas Sales and Use Tax Resale Certificate","Front: resale",HOME)},
+  mfg:{in:S("01-339","Texas Sales and Use Tax Exemption Certificate","Back: manufacturer, used directly in manufacturing",null)},
+  mach:{in:S("01-339","Texas Sales and Use Tax Exemption Certificate","Back: manufacturer, used directly in manufacturing",null)},
+  pack:{in:S("01-339","Texas Sales and Use Tax Exemption Certificate","Back: manufacturer, packaging its products as sold",null,{only:["mfr"]})}},
+ WA:{name:"Washington",
+  resale:{in:C("Reseller Permit","Washington Reseller Permit",ID("UBI number","Format NNN-NNN-NNN. Upload your current permit.")),out:ASK("needs the multi-state SST form, which is coming soon")},
+  pack:{in:C("Reseller Permit","Washington Reseller Permit",ID("UBI number","Format NNN-NNN-NNN. Upload your current permit."),),out:ASK("needs the multi-state SST form, which is coming soon"),no3pl:true},
+  mfg:{in:ASK("not covered in the guide"),out:ASK("not covered in the guide")},
+  mach:{in:S("27-0021","Washington Buyers' Retail Sales Tax Exemption Certificate","Manufacturing machinery and equipment",ID("UBI number","Format NNN-NNN-NNN")),out:REG}}
+};
+const NOTAX = ["DE","NH","OR"];
+const USE = {resale:"Resale",pack:"Packaging",mfg:"Manufacturing materials",mach:"Machinery and equipment",food:"Take-out food containers",np:"Non-profit"};
+
+
+const ALL = [["AL","Alabama"],["AK","Alaska"],["AZ","Arizona"],["AR","Arkansas"],["CA","California"],["CO","Colorado"],["CT","Connecticut"],["DE","Delaware"],["DC","District of Columbia"],["FL","Florida"],["GA","Georgia"],["HI","Hawaii"],["ID","Idaho"],["IL","Illinois"],["IN","Indiana"],["IA","Iowa"],["KS","Kansas"],["KY","Kentucky"],["LA","Louisiana"],["ME","Maine"],["MD","Maryland"],["MA","Massachusetts"],["MI","Michigan"],["MN","Minnesota"],["MS","Mississippi"],["MO","Missouri"],["MT","Montana"],["NE","Nebraska"],["NV","Nevada"],["NH","New Hampshire"],["NJ","New Jersey"],["NM","New Mexico"],["NY","New York"],["NC","North Carolina"],["ND","North Dakota"],["OH","Ohio"],["OK","Oklahoma"],["OR","Oregon"],["PA","Pennsylvania"],["RI","Rhode Island"],["SC","South Carolina"],["SD","South Dakota"],["TN","Tennessee"],["TX","Texas"],["UT","Utah"],["VT","Vermont"],["VA","Virginia"],["WA","Washington"],["WV","West Virginia"],["WI","Wisconsin"],["WY","Wyoming"]];
+const NAME = Object.fromEntries(ALL);
+const SELLER = {name:"B&C Industries", addr:"738 Schuyler Ave, Lyndhurst, NJ 07071"};
+const BT = {mfr:"Manufacturer",retail:"Retailer or online store",whsl:"Wholesaler or distributor","3pl":"3PL or fulfillment warehouse",np:"Non-profit organization",restaurant:"Restaurant or food service",other:"Other"};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const val = id => $(id).value.trim();
+const radio = n => document.querySelector(`input[name="${n}"]:checked`)?.value ?? "";
+let rep = "", plan = [], forms = [], sigData = "", drew = false;
+
+$("ss").innerHTML = '<option value="">Choose</option>' + ALL.map(([c,n]) => `<option value="${c}">${esc(n)}</option>`).join("");
+
+/* top bar views */
+const views = {vCust:"custView", vRep:"repView", vRules:"rulesView"};
+function view(k){ Object.entries(views).forEach(([b,s]) => { $(b).classList.toggle("on", b===k); $(s).classList.toggle("hidden", b!==k); }); scrollTo(0,0); }
+Object.keys(views).forEach(b => $(b).onclick = () => view(b));
+
+/* salesperson */
+const okMail = s => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+$("mkLink").onclick = () => {
+  const e = val("repEmail"); $("repErr").textContent = "";
+  if (!okMail(e)) { $("repErr").textContent = "Type your full email address."; return; }
+  rep = e;
+  $("linkText").textContent = "https://forms.bcpkg.com/new-account?rep=" + encodeURIComponent(e);
+  $("linkOut").classList.remove("hidden");
+  $("hello").textContent = "Let's set up your account. It takes about two minutes, and you'll only need to sign once.";
+};
+$("copyLink").onclick = () => navigator.clipboard.writeText($("linkText").textContent).then(() => $("copyNote").textContent = "Copied", () => $("copyNote").textContent = "Select the link to copy it");
+$("openCust").onclick = () => { go(1); view("vCust"); };
+
+/* steps */
+let cur = 1;
+function go(n){
+  cur = n;
+  for (let i = 1; i <= 5; i++) $("s"+i).classList.toggle("hidden", i !== n);
+  [...$("steps").children].forEach((li,i) => { li.classList.toggle("on", i+1 === n); li.classList.toggle("done", i+1 < n || n === 5); });
+  $("steps").classList.toggle("hidden", n === 5);
+  if (n === 4) sizePad();
+  window.scrollTo({top:0});
+}
+document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => go(+b.dataset.back));
+document.querySelectorAll("[data-next]").forEach(b => b.onclick = () => { if (check(cur)) { if (cur === 1 && radio("tx") === "taxable") { plan = []; forms = []; return finish(); } if (+b.dataset.next === 4) build(); go(+b.dataset.next); } });
+
+function check(n){
+  const miss = [];
+  const need = {1:[["co","company name"],["ce","email"]], 2:[["sa","street address"],["sc","city"],["ss","state"],["sz","ZIP code"]], 3:[["bt","type of business"]]}[n] || [];
+  need.forEach(([id,l]) => { if (!val(id)) miss.push(l); });
+  if (n === 1 && val("ce") && !okMail(val("ce"))) miss.push("a full email address");
+  if (n === 3){
+    if (!radio("use")) miss.push("what you'll use our products for");
+    if (radio("use") && radio("use") !== "none") states().forEach(s => { if (!radio("reg_"+s)) miss.push(`whether you're set up in ${NAME[s]}`); });
+  }
+  $("e"+n).textContent = miss.length ? "Please add " + miss.join(", ") + "." : "";
+  return !miss.length;
+}
+
+const states = () => [...new Set([val("ss"), radio("pu")].filter(s => s && RULES[s]))];
+function regQs(){
+  const st = (!radio("use") || radio("use") === "none") ? [] : states();
+  const kept = {}; document.querySelectorAll("#regBox input:checked").forEach(r => kept[r.name] = r.value);
+  $("regBox").innerHTML = st.map(s => `<div class="q"><span class="lab">Do you have a location, employees or inventory in ${esc(NAME[s])}? <small>Count stock kept at a 3PL warehouse too.</small></span>
+    <div class="opts two"><label class="opt"><input type="radio" name="reg_${s}" value="in" ${kept["reg_"+s]==="in"?"checked":""}> Yes</label>
+    <label class="opt"><input type="radio" name="reg_${s}" value="out" ${kept["reg_"+s]==="out"?"checked":""}> No</label></div></div>`).join("");
+}
+$("useBox").addEventListener("change", regQs);
+$("ss").addEventListener("change", regQs);
+$("puBox").addEventListener("change", regQs);
+
+function decide(s, use){
+  const row = RULES[s][use];
+  if (!row) return ASK(`${NAME[s]} has no ${USE[use].toLowerCase()} exemption in our guide`);
+  const reg = radio("reg_"+s) || "in";
+  const r = row[reg] || row.in;
+  if (r.only && !r.only.includes(val("bt"))) return {k:"tax", why: s === "TX" ? "Texas exempts packaging only for manufacturers" : "Ohio exempts packaging only for manufacturers and retailers"};
+  if (row.no3pl && val("bt") === "3pl") return {k:"tax", why:"Washington doesn't exempt 3PL pick-and-pack packaging"};
+  return {...r, reg};
+}
+
+function build(){
+  const use = radio("use"), ship = val("ss"), pick = radio("pu");
+  const all = [...new Set([ship, pick].filter(Boolean))];
+  plan = use === "none" ? [] : all.map(s => RULES[s] ? {st:s, ...decide(s, use)} : {st:s, k:"none"});
+  forms = plan.filter(p => p.k === "sign" || p.k === "copy");
+  const signs = forms.filter(f => f.k === "sign");
+  const notes = [];
+  if (use === "none") notes.push(`<div class="note ok"><b>No tax form needed</b>We'll add sales tax to your orders where it applies.</div>`);
+  plan.forEach(p => {
+    const n = esc(NAME[p.st]);
+    if (p.k === "none") notes.push(`<div class="note ok"><b>${n}: no form needed</b>${NOTAX.includes(p.st) ? `${n} has no sales tax.` : `We don't collect sales tax in ${n} yet.`}</div>`);
+    if (p.k === "reg") notes.push(`<div class="note warn"><b>${n}: registration needed first</b>Since you're not registered in ${n}, this exemption needs a ${n} sales tax registration. Until then we'll add sales tax there, and your salesperson can help once you have it.</div>`);
+    if (p.k === "tax") notes.push(`<div class="note warn"><b>${n}: sales tax applies</b>${esc(p.why)}, so we'll add sales tax to those orders.</div>`);
+    if (p.k === "ask") notes.push(`<div class="note warn"><b>${n}: our tax team will reach out</b>We'll contact you about the right form for this.</div>`);
+  });
+  $("notes").innerHTML = notes.join("");
+  $("formArea").classList.toggle("hidden", !forms.length);
+  $("s4h").textContent = forms.length ? (signs.length ? "Review and sign" : "Upload your certificate") : "Almost done";
+  $("s4lead").textContent = forms.length
+    ? (forms.length > 1 ? `You need ${forms.length} forms: one for each state you ship to or pick up in. We filled in everything we could.` : "We picked the right form and filled in everything we could. Look it over, then sign.")
+    : "Here's how your account will be set up.";
+  $("submit").textContent = forms.length ? (signs.length ? "Sign and finish" : "Finish") : "Finish";
+  $("flag").textContent = signs.length ? "SIGN HERE" : "UPLOAD HERE";
+  $("padWrap").classList.toggle("hidden", !signs.length);
+  ["cn","ct"].forEach(id => $(id).oninput = drawSheets);
+  $("picks").innerHTML = forms.map((f,i) => `<div class="formpick"><div class="ic" aria-hidden="true"></div><div><div class="t">${esc(f.title)}</div><div class="s">${esc(f.form)} · ${esc(NAME[f.st])}${f.k === "copy" ? " · upload your own copy" : ""}</div></div><span class="sp"></span>${f.k === "sign" ? `<button class="link" data-prev="${i}" aria-expanded="false">Preview form</button>` : ""}</div><div id="pv${i}" class="hidden"></div>`).join("");
+  document.querySelectorAll("[data-prev]").forEach(b => b.onclick = () => { const p = $("pv"+b.dataset.prev), open = p.classList.toggle("hidden"); b.textContent = open ? "Preview form" : "Hide preview"; b.setAttribute("aria-expanded", String(!open)); drawSheets(); });
+  $("fields").innerHTML = forms.map((f,i) => {
+    let h = "";
+    const tag = forms.length > 1 ? ` <small>${esc(NAME[f.st])}</small>` : "";
+    if (f.id) h += `<div style="margin-bottom:14px"><label for="id${i}">${esc(f.id.label)}${tag}${f.id.req ? "" : ` <small>optional</small>`}</label><input id="id${i}" autocomplete="off"><p class="hint">${esc(f.id.hint||"")}</p></div>`;
+    if (f.start) h += `<div style="margin-bottom:14px"><label for="sd${i}">Exemption start date${tag}</label><input id="sd${i}" type="date"></div>`;
+    if (f.k === "copy") h += `<div style="margin-bottom:14px"><label for="up${i}">Your ${esc(f.title)}${tag}</label><div class="file"><input id="up${i}" type="file" accept=".pdf,image/*"><p class="hint">PDF or a clear photo. ${esc(NAME[f.st])} takes a copy of your own certificate instead of a signed form.</p></div></div>`;
+    return h;
+  }).join("");
+  forms.forEach((f,i) => { ["id","sd"].forEach(p => { if ($(p+i)) $(p+i).oninput = drawSheets; }); });
+  drew = false; sigData = "";
+}
+
+function drawSheets(){
+  const today = new Date().toLocaleDateString();
+  forms.forEach((f,i) => {
+    const box = $("pv"+i); if (!box || box.classList.contains("hidden")) return;
+    const id = $("id"+i)?.value.trim(), sd = $("sd"+i)?.value;
+    box.innerHTML = `<div class="sheet"><h3>${esc(f.title)}</h3><div class="fno">${esc(f.form)} · ${esc(NAME[f.st])}</div>
+    <div class="blk"><div><span>Seller</span><b>${esc(SELLER.name)}</b></div><div><span>Seller address</span><b>${esc(SELLER.addr)}</b></div></div>
+    <div class="blk"><div><span>Purchaser</span><b>${esc(val("co"))}</b></div><div><span>Purchaser address</span><b>${esc(val("sa"))}, ${esc(val("sc"))}, ${esc(val("ss"))} ${esc(val("sz"))}</b></div>
+    ${f.id ? `<div class="yel"><span>${esc(f.id.label)}</span><b>${esc(id) || "&nbsp;"}</b></div>` : ""}<div><span>Type of business</span><b>${esc(BT[val("bt")])}</b></div>
+    ${f.start ? `<div class="yel"><span>Start date</span><b>${esc(sd) || "&nbsp;"}</b></div>` : ""}</div>
+    <div class="chk">☒ ${esc(f.box)}</div>
+    <div class="sigline"><div class="yel">${sigData ? `<img alt="Signature" src="${sigData}">` : ""}<span>Signature</span></div><div>${esc(val("cn"))}${val("ct") ? ", " + esc(val("ct")) : ""}<span>Name and title</span></div><div>${esc(today)}<span>Date</span></div></div></div>`;
+  });
+}
+
+/* signature pad */
+const cv = $("sig"), cx = cv.getContext("2d");
+function sizePad(){
+  const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1;
+  if (!r.width) return;
+  cv.width = r.width * d; cv.height = r.height * d; cx.setTransform(d,0,0,d,0,0);
+  cx.lineWidth = 2.4; cx.lineCap = "round"; cx.lineJoin = "round"; cx.strokeStyle = "#1F2A33";
+  drew = false; sigData = "";
+}
+new ResizeObserver(() => { if (!drew) sizePad(); }).observe(cv);
+let down = false;
+const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+cv.addEventListener("pointerdown", e => { down = true; cv.setPointerCapture(e.pointerId); const [x,y] = pt(e); cx.beginPath(); cx.moveTo(x,y); });
+cv.addEventListener("pointermove", e => { if (!down) return; const [x,y] = pt(e); cx.lineTo(x,y); cx.stroke(); drew = true; });
+const up = () => { if (!down) return; down = false; if (drew){ sigData = cv.toDataURL("image/png"); drawSheets(); } };
+cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+$("clr").onclick = () => { cx.clearRect(0,0,cv.width,cv.height); drew = false; sigData = ""; drawSheets(); };
+
+/* finish */
+$("submit").onclick = () => {
+  const miss = [];
+  forms.forEach((f,i) => {
+    if (f.id?.req && !$("id"+i).value.trim()) miss.push(f.id.label);
+    if (f.start && !$("sd"+i).value) miss.push("the start date");
+    if (f.k === "copy" && !$("up"+i).files.length) miss.push("a copy of your " + f.title);
+  });
+  if (forms.some(f => f.k === "sign")) { if (!val("cn")) miss.push("your printed name"); if (!val("ct")) miss.push("your title"); if (!drew) miss.push("your signature"); }
+  $("e4").textContent = miss.length ? "Please add " + miss.join(", ") + "." : "";
+  if (!miss.length) finish();
+};
+function finish(){
+  const taxable = radio("tx") === "taxable";
+  const to = rep || "your salesperson";
+  const files = forms.map((f,i) => f.k === "copy" ? ($("up"+i).files[0]?.name || f.title) : `${f.form} - ${val("co")} - signed.pdf`);
+  const lines = plan.map(p => {
+    const n = NAME[p.st];
+    if (p.k === "sign") return `${n}: signed ${p.form} attached (${p.box}).`;
+    if (p.k === "copy") return `${n}: copy of their ${p.title} attached.`;
+    if (p.k === "reg") return `${n}: not registered there, so charge tax until they register.`;
+    if (p.k === "tax") return `${n}: charge tax (${p.why}).`;
+    if (p.k === "ask") return `${n}: send to the tax department for the right form.`;
+    return `${n}: no form needed.`;
+  });
+  if (taxable) lines.push("Customer chose a taxable account: charge sales tax. No exemption form needed.");
+  else if (radio("use") === "none") lines.push("Customer asked to be charged sales tax.");
+  $("doneH").textContent = val("cn") ? `Thank you, ${val("cn").split(" ")[0]}` : "You're all set";
+  $("doneP").textContent = taxable ? `Your account will be set up as taxable, so sales tax will be added to your orders. We've let ${rep || "your B&C salesperson"} know, and they'll be in touch.` : `We've sent your details${forms.length ? " and signed form" + (forms.length > 1 ? "s" : "") : ""} to ${rep || "your B&C salesperson"}. They'll finish setting up ${val("co")}'s account and be in touch.`;
+  $("mailOut").innerHTML = `
+    <p><span class="k">To</span>${esc(to)}</p>
+    <p><span class="k">Subject</span>New account: ${esc(val("co"))}${forms.length ? " (" + esc(forms.map(f=>f.form).join(", ")) + ")" : ""}</p>
+    <p><span class="k">Attached</span>${files.length ? files.map(esc).join("<br>") : "Nothing"}</p>
+    <hr style="border:0;border-top:1px solid var(--line);margin:10px 0">
+    <p>Contact: ${val("cn") ? esc(val("cn")) + (val("ct") ? ", " + esc(val("ct")) : "") + ", " : ""}${esc(val("ce"))}${val("cp") ? ", " + esc(val("cp")) : ""}</p>
+    ${taxable ? "" : `<p>Business: ${esc(BT[val("bt")] || "")}. Use: ${esc(USE[radio("use")] || "pays sales tax")}.</p>
+    <p>Ship to: ${esc(val("sa"))}, ${esc(val("sc"))}, ${esc(val("ss"))} ${esc(val("sz"))}${radio("pu") ? "; also picks up in " + esc(radio("pu")) : ""}</p>`}
+    ${lines.map(l => `<p>${esc(l)}</p>`).join("")}`;
+  go(5);
+}
+$("again").onclick = () => { ["co","cn","ct","ce","cp","sa","sc","sz"].forEach(id => $(id).value = ""); $("ss").value = ""; $("bt").value = ""; document.querySelectorAll('input[name=use]').forEach(r => r.checked = false); document.querySelector('input[name=pu][value=""]').checked = true; document.querySelector('input[name=tx][value=exempt]').checked = true; regQs(); go(1); };
+
+/* sample customer */
+$("fillDemo").onclick = () => {
+  view("vCust");
+  Object.entries({co:"Harbor Candle Co.",ce:"dana@example.com",cp:"(201) 555-0142",sa:"120 Industrial Way",sc:"Secaucus",sz:"07094"}).forEach(([k,v]) => $(k).value = v);
+  $("ss").value = "NJ"; $("bt").value = "mfr";
+  document.querySelector('input[name=use][value=pack]').checked = true;
+  regQs(); document.querySelector('input[name=reg_NJ][value=in]').checked = true;
+  go(1);
+};
+
+/* rules */
+const short = r => !r ? "" : r.k === "sign" ? `${r.form}, ${r.box}${r.only ? " (" + r.only.map(b => BT[b].toLowerCase()).join(" and ") + " only)" : ""}` : r.k === "copy" ? `Copy of ${r.title}` : r.k === "reg" ? "Must register first" : r.k === "tax" ? "No exemption, charge tax" : "Ask tax department";
+$("rulesSrc").textContent = SRC;
+$("rulesOut").innerHTML = Object.entries(RULES).map(([s,st]) => `<h2 style="margin:22px 0 4px">${esc(st.name)}</h2>
+  <table class="tbl stack"><thead><tr><th>Use</th><th>Registered there</th><th>Not registered</th></tr></thead><tbody>
+  ${Object.keys(USE).filter(u => st[u]).map(u => `<tr><td>${esc(USE[u])}</td><td>${esc(short(st[u].in))}</td><td>${esc(short(st[u].out || st[u].in))}</td></tr>`).join("")}
+  </tbody></table>`).join("") + `<h2 style="margin:22px 0 4px">Every other state</h2><p class="hint">Delaware, New Hampshire and Oregon have no sales tax. Elsewhere B&amp;C doesn't collect yet. No form either way.</p>`;
+/* ---- live mode: added when the page is served by the B&C tax form service ---- */
+if (location.protocol.startsWith("http") && !location.hostname.endsWith("claude.ai") && !location.hostname.endsWith("claudeusercontent.com")) {
+  document.querySelector(".demo").remove();
+  const q = new URLSearchParams(location.search);
+  const LINK = location.origin + "/?rep=";
+  rep = (q.get("rep") || "").trim();
+  if (rep && okMail(rep)) { view("vCust"); go(1); }
+  else { rep = ""; view("vRep"); }
+  $("mkLink").onclick = () => {
+    const e = val("repEmail").toLowerCase(); $("repErr").textContent = "";
+    if (!/^[^\s@]+@bcpkg\.com$/.test(e)) { $("repErr").textContent = "Type your full B&C email address."; return; }
+    $("linkText").textContent = LINK + encodeURIComponent(e);
+    $("linkOut").classList.remove("hidden");
+    $("linkOut").querySelector(".hint").textContent = "Send this link to any new customer. Their signed form is emailed to you.";
+  };
+  $("openCust").onclick = () => { location.href = $("linkText").textContent; };
+
+  /* HelloSign does the signing, so the page's own signature pad is hidden */
+  const oldBuild = build;
+  build = function(){
+    oldBuild();
+    $("padWrap").classList.add("hidden");
+    if (forms.some(f => f.k === "sign")) $("submit").textContent = "Continue to sign";
+    const extra = [];
+    forms.forEach((f,i) => {
+      if (f.k !== "sign" || f.st !== "NJ" || !String(f.form).startsWith("ST-3")) return;
+      extra.push(`<div style="margin-bottom:14px"><label for="sell${i}">What do you sell?</label><input id="sell${i}" placeholder="For example: candles and gift sets"><p class="hint">The New Jersey form asks what your business mainly sells.</p></div>`);
+      if (f.form === "ST-3NR") extra.push(`<div style="margin-bottom:14px"><label for="home${i}">State where you're registered for sales tax</label><input id="home${i}" placeholder="For example: New York"></div>`);
+    });
+    $("fields").insertAdjacentHTML("beforeend", extra.join(""));
+  };
+
+  let hsClient = null;
+  const loadHS = () => new Promise((ok, bad) => {
+    if (window.HelloSign) return ok();
+    const s = document.createElement("script");
+    s.src = "https://cdn.hellosign.com/public/js/embedded/v2.11.1/embedded.production.min.js";
+    s.onload = ok; s.onerror = () => bad(new Error("Couldn't load the signing window"));
+    document.head.appendChild(s);
+  });
+
+  $("submit").onclick = async () => {
+    const miss = [];
+    forms.forEach((f,i) => {
+      if (f.id?.req && !$("id"+i)?.value.trim()) miss.push(f.id.label);
+      if (f.start && !$("sd"+i)?.value) miss.push("the start date");
+      if ($("sell"+i) && !$("sell"+i).value.trim()) miss.push("what you sell");
+      if ($("home"+i) && !$("home"+i).value.trim()) miss.push("the state where you're registered");
+    });
+    const signing = forms.some(f => f.k === "sign");
+    if (signing) { if (!val("cn")) miss.push("your printed name"); if (!val("ct")) miss.push("your title"); }
+    $("e4").textContent = miss.length ? "Please add " + miss.join(", ") + "." : "";
+    if (miss.length) return;
+    if (!signing) return finish();
+
+    const taxIds = {}, registered = {};
+    let sells = "", home = "";
+    forms.forEach((f,i) => {
+      taxIds[f.st] = $("id"+i)?.value.trim() || "";
+      registered[f.st] = (f.reg || radio("reg_"+f.st) || "in") === "in";
+      sells = sells || $("sell"+i)?.value.trim() || "";
+      home = home || $("home"+i)?.value.trim() || "";
+    });
+    const body = {
+      rep_email: rep, company: val("co"), signer_email: val("ce"), phone: val("cp"),
+      street: val("sa"), city: val("sc"), state: val("ss"), zip: val("sz"), pickup: radio("pu"),
+      use: radio("use"), registered, tax_ids: taxIds, business_type: BT[val("bt")] || "",
+      sells, home_state: home, signer_name: val("cn"), signer_title: val("ct"),
+    };
+    const btn = $("submit"); btn.disabled = true; btn.textContent = "Preparing your form…";
+    try {
+      const r = await fetch("/api/start", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)});
+      const out = await r.json();
+      if (!r.ok) throw new Error(out.error === "no_form_yet" ? "This state's form isn't online yet. Your salesperson will send it to you." : out.error === "not_configured" ? "Online signing isn't switched on yet. Please check back soon, or ask your salesperson for the form." : "Something went wrong preparing your form.");
+      if (out.upload || !out.sign_url) return finish();
+      await loadHS();
+      hsClient = hsClient || new window.HelloSign({clientId: out.client_id});
+      hsClient.once("sign", () => finish());
+      hsClient.open(out.sign_url, {testMode: !!out.test_mode, skipDomainVerification: !!out.test_mode, allowCancel: true});
+    } catch (err) {
+      $("e4").textContent = err.message;
+    } finally {
+      btn.disabled = false; btn.textContent = "Continue to sign";
+    }
+  };
+}
+
+}
+</script>
+</body>
+</html>

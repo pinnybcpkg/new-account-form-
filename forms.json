@@ -1,0 +1,64 @@
+{
+  "_about": "Which PDF to use for each state/use/registration answer, and what goes in each box. Keys in {braces} come from the customer page. 'sig' and 'date' become the HelloSign signature and date-signed boxes. Any box not listed is left blank; checkboxes keep the ticks already in the PDF.",
+  "pick": {
+    "NJ": {
+      "resale": {"in": "NJ_ST3_RESALE", "out": "NJ_ST3NR_RESALE"},
+      "mfg":    {"in": "NJ_ST3_MFG",    "out": "NJ_ST3NR_MFG"},
+      "pack":   {"in": "NJ_ST4_PACK",   "out": "NJ_ST4_PACK_NR"},
+      "mach":   {"in": "NJ_ST4_MACH",   "out": "NJ_ST4_MACH_NR"},
+      "np":     {"in": "UPLOAD",        "out": "UPLOAD"}
+    }
+  },
+  "forms": {
+    "NJ_ST3_RESALE": {"pdf": "nj/NJ_ST-3_Resale_In-State.pdf", "title": "NJ ST-3 Resale Certificate", "fields": "ST3"},
+    "NJ_ST3_MFG":    {"pdf": "nj/NJ_ST-3_Manufacturing_In-State.pdf", "title": "NJ ST-3 Resale Certificate (component part)", "fields": "ST3"},
+    "NJ_ST3NR_RESALE": {"pdf": "nj/NJ_ST3NR_Resale_Out-of-State.pdf", "title": "NJ ST-3NR Resale Certificate", "fields": "ST3NR"},
+    "NJ_ST3NR_MFG":    {"pdf": "nj/NJ_ST3NR_Manufacturing_Out-of-State.pdf", "title": "NJ ST-3NR Resale Certificate (component part)", "fields": "ST3NR"},
+    "NJ_ST4_PACK":    {"pdf": "nj/NJ_ST-4_Packaging.pdf", "title": "NJ ST-4 Exempt Use Certificate (packaging)", "fields": "ST4", "purpose": "Packaging materials used to package our products for delivery to our customers (N.J.S.A. 54:32B-8.15)", "id_box": "Purchaser state tax id"},
+    "NJ_ST4_PACK_NR": {"pdf": "nj/NJ_ST-4_Packaging.pdf", "title": "NJ ST-4 Exempt Use Certificate (packaging)", "fields": "ST4", "purpose": "Packaging materials used to package our products for delivery to our customers (N.J.S.A. 54:32B-8.15). Eligible Nonregistered Purchaser.", "id_box": "Out of state tax id number"},
+    "NJ_ST4_MACH":    {"pdf": "nj/NJ_ST-4_Machinery+Packaging.pdf", "title": "NJ ST-4 Exempt Use Certificate (machinery and packaging)", "fields": "ST4", "purpose": "Machinery and equipment used directly in manufacturing (N.J.S.A. 54:32B-8.13a) and packaging materials for our products (N.J.S.A. 54:32B-8.15)", "id_box": "Purchaser state tax id"},
+    "NJ_ST4_MACH_NR": {"pdf": "nj/NJ_ST-4_Machinery+Packaging.pdf", "title": "NJ ST-4 Exempt Use Certificate (machinery and packaging)", "fields": "ST4", "purpose": "Machinery and equipment used directly in manufacturing (N.J.S.A. 54:32B-8.13a) and packaging materials for our products (N.J.S.A. 54:32B-8.15). Eligible Nonregistered Purchaser.", "id_box": "Out of state tax id number"}
+  },
+  "layouts": {
+    "ST3": {
+      "Purchaser State Taxpayer ID": "{tax_id}",
+      "Purchaser Name": "{company}",
+      "Purchaser Address": "{street}",
+      "Purchaser City": "{city}",
+      "Purchaser State Initials": "{state}",
+      "Purchaser Zip": "{zip}",
+      "Purchaser Type of Business": "{business_type}",
+      "I am engaged in the business of selling": "{sells}",
+      "Description of property to be purchased": "Corrugated boxes, packaging materials and shipping supplies",
+      "Purchaser Name 1": "{signer_name}",
+      "Purchaser Signature": "sig",
+      "Signer Title": "{signer_title}",
+      "Signer Date": "date"
+    },
+    "ST3NR": {
+      "Seller tax registration number": "{bc_nj_tax_id}",
+      "Purchaser name": "{company}",
+      "Purchaser business location": "{street}, {city}, {state} {zip}",
+      "Purchaser state(s) registration": "{home_state}",
+      "Purchaser out-of-state registration number": "{tax_id}",
+      "Purchaser business type": "{business_type}",
+      "Description of items sold/serviced/leased": "{sells}",
+      "Description of items purchased": "Corrugated boxes, packaging materials and shipping supplies",
+      "Purchaser name 1": "{signer_name}",
+      "Purchaser signature": "sig",
+      "Purchaser title": "{signer_title}",
+      "Date": "date",
+      "Address": "{street}, {city}, {state} {zip}"
+    },
+    "ST4": {
+      "{id_box}": "{tax_id}",
+      "Signer date": "date",
+      "Tangible personal property or services will be used for the following exempt purpose": "{purpose}",
+      "Purchaser name": "{company}",
+      "Purchaser address, city, state, zip": "{street}, {city}, {state} {zip}",
+      "Purchaser type of business": "{business_type}",
+      "Signer signature": "sig",
+      "Signer title": "{signer_title}"
+    }
+  }
+}
