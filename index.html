@@ -155,8 +155,16 @@ details.rep summary{cursor:pointer;font-weight:600;color:var(--mute);font-size:1
         <p class="lead" id="hello">Let's set up your account. It takes about two minutes.</p>
         <div class="grid">
           <div class="full"><label for="co">Company legal name</label><input id="co" autocomplete="organization"></div>
-          <div><label for="ce">Email</label><input id="ce" type="email" autocomplete="email"></div>
           <div><label for="cp">Phone</label><input id="cp" type="tel" autocomplete="tel"></div>
+          <div><label for="ce">Email</label><input id="ce" type="email" autocomplete="email"></div>
+          <div class="full"><label for="cf">Fax <small>only if you don't use email</small></label><input id="cf" type="tel"></div>
+        </div>
+        <label style="margin-top:18px">Billing address</label>
+        <div class="grid">
+          <div class="full"><label for="ba">Street address</label><input id="ba" autocomplete="billing address-line1"></div>
+          <div class="full"><label for="bci">City</label><input id="bci" autocomplete="billing address-level2"></div>
+          <div><label for="bs">State</label><select id="bs" autocomplete="billing address-level1"></select></div>
+          <div><label for="bz">ZIP code</label><input id="bz" inputmode="numeric" autocomplete="billing postal-code"></div>
         </div>
         <label style="margin-top:18px">How should we handle sales tax?</label>
         <div class="opts" id="txBox">
@@ -170,12 +178,22 @@ details.rep summary{cursor:pointer;font-weight:600;color:var(--mute);font-size:1
       <div id="s2" class="hidden">
         <h1>Where should we ship?</h1>
         <p class="lead">Sales tax follows the ship-to address, not your billing address.</p>
+        <label class="opt" style="margin-bottom:14px"><input type="checkbox" id="same"> Same as my billing address</label>
         <div class="grid">
           <div class="full"><label for="sa">Street address</label><input id="sa" autocomplete="address-line1"></div>
           <div class="full"><label for="sc">City</label><input id="sc" autocomplete="address-level2"></div>
           <div><label for="ss">State</label><select id="ss" autocomplete="address-level1"></select></div>
           <div><label for="sz">ZIP code</label><input id="sz" inputmode="numeric" autocomplete="postal-code"></div>
         </div>
+        <div class="grid" style="margin-top:18px">
+          <div><label for="dh1">Delivery hours, Monday to Thursday</label><input id="dh1" placeholder="For example: 7 AM to 3 PM"></div>
+          <div><label for="dh2">Delivery hours, Friday</label><input id="dh2" placeholder="For example: 7 AM to 12 PM, or Closed"></div>
+        </div>
+        <div class="q"><span class="lab">Do you need a lift gate for deliveries? <small>Usually needed if you don't have a loading dock.</small></span>
+          <div class="opts two" id="lgBox">
+            <label class="opt"><input type="radio" name="lg" value="Yes"> Yes</label>
+            <label class="opt"><input type="radio" name="lg" value="No"> No</label>
+          </div></div>
         <div class="q"><span class="lab">Will you ever pick up orders at our warehouse? <small>Pickups are taxed by the warehouse's state, so they need that state's form too.</small></span>
           <div class="opts" id="puBox" style="grid-template-columns:repeat(3,minmax(0,1fr))">
             <label class="opt"><input type="radio" name="pu" value="" checked> No</label>
@@ -345,6 +363,9 @@ const radio = n => document.querySelector(`input[name="${n}"]:checked`)?.value ?
 let rep = "", plan = [], forms = [], sigData = "", drew = false;
 
 $("ss").innerHTML = '<option value="">Choose</option>' + ALL.map(([c,n]) => `<option value="${c}">${esc(n)}</option>`).join("");
+$("bs").innerHTML = $("ss").innerHTML;
+const copyBilling = () => { if (!$("same").checked) return; [["ba","sa"],["bci","sc"],["bs","ss"],["bz","sz"]].forEach(([a,b]) => $(b).value = $(a).value); regQs(); };
+$("same").addEventListener("change", copyBilling);
 
 /* top bar views */
 const views = {vCust:"custView", vRep:"repView", vRules:"rulesView"};
@@ -374,14 +395,17 @@ function go(n){
   if (n === 4) sizePad();
   window.scrollTo({top:0});
 }
-document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => go(+b.dataset.back));
-document.querySelectorAll("[data-next]").forEach(b => b.onclick = () => { if (check(cur)) { if (cur === 1 && radio("tx") === "taxable") { plan = []; forms = []; return finish(); } if (+b.dataset.next === 4) build(); go(+b.dataset.next); } });
+const isTaxable = () => radio("tx") === "taxable";
+document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => go(+b.dataset.back === 3 && isTaxable() ? 2 : +b.dataset.back));
+document.querySelectorAll("[data-next]").forEach(b => b.onclick = () => { if (check(cur)) { if (cur === 1) copyBilling(); let n = +b.dataset.next; if (n === 3 && isTaxable()) n = 4; if (n === 4) build(); go(n); } });
 
 function check(n){
   const miss = [];
-  const need = {1:[["co","company name"],["ce","email"]], 2:[["sa","street address"],["sc","city"],["ss","state"],["sz","ZIP code"]], 3:[["bt","type of business"]]}[n] || [];
+  const need = {1:[["co","company name"],["cp","phone number"],["ba","billing street address"],["bci","billing city"],["bs","billing state"],["bz","billing ZIP code"]], 2:[["sa","street address"],["sc","city"],["ss","state"],["sz","ZIP code"],["dh1","Monday to Thursday delivery hours"],["dh2","Friday delivery hours"]], 3:[["bt","type of business"]]}[n] || [];
   need.forEach(([id,l]) => { if (!val(id)) miss.push(l); });
+  if (n === 1 && !val("ce") && !val("cf")) miss.push("an email or a fax number");
   if (n === 1 && val("ce") && !okMail(val("ce"))) miss.push("a full email address");
+  if (n === 2 && !radio("lg")) miss.push("whether you need a lift gate");
   if (n === 3){
     if (!radio("use")) miss.push("what you'll use our products for");
     if (radio("use") && radio("use") !== "none") states().forEach(s => { if (!radio("reg_"+s)) miss.push(`whether you're set up in ${NAME[s]}`); });
@@ -415,11 +439,13 @@ function decide(s, use){
 function build(){
   const use = radio("use"), ship = val("ss"), pick = radio("pu");
   const all = [...new Set([ship, pick].filter(Boolean))];
-  plan = use === "none" ? [] : all.map(s => RULES[s] ? {st:s, ...decide(s, use)} : {st:s, k:"none"});
+  const taxable = isTaxable();
+  plan = (taxable || use === "none") ? [] : all.map(s => RULES[s] ? {st:s, ...decide(s, use)} : {st:s, k:"none"});
   forms = plan.filter(p => p.k === "sign" || p.k === "copy");
   const signs = forms.filter(f => f.k === "sign");
   const notes = [];
-  if (use === "none") notes.push(`<div class="note ok"><b>No tax form needed</b>We'll add sales tax to your orders where it applies.</div>`);
+  if (taxable) notes.push(`<div class="note ok"><b>Taxable account</b>No tax form needed. We'll add sales tax to your orders.</div>`);
+  else if (use === "none") notes.push(`<div class="note ok"><b>No tax form needed</b>We'll add sales tax to your orders where it applies.</div>`);
   plan.forEach(p => {
     const n = esc(NAME[p.st]);
     if (p.k === "none") notes.push(`<div class="note ok"><b>${n}: no form needed</b>${NOTAX.includes(p.st) ? `${n} has no sales tax.` : `We don't collect sales tax in ${n} yet.`}</div>`);
@@ -518,19 +544,21 @@ function finish(){
     <p><span class="k">Subject</span>New account: ${esc(val("co"))}${forms.length ? " (" + esc(forms.map(f=>f.form).join(", ")) + ")" : ""}</p>
     <p><span class="k">Attached</span>${files.length ? files.map(esc).join("<br>") : "Nothing"}</p>
     <hr style="border:0;border-top:1px solid var(--line);margin:10px 0">
-    <p>Contact: ${val("cn") ? esc(val("cn")) + (val("ct") ? ", " + esc(val("ct")) : "") + ", " : ""}${esc(val("ce"))}${val("cp") ? ", " + esc(val("cp")) : ""}</p>
-    ${taxable ? "" : `<p>Business: ${esc(BT[val("bt")] || "")}. Use: ${esc(USE[radio("use")] || "pays sales tax")}.</p>
+    <p>Contact: ${val("cn") ? esc(val("cn")) + (val("ct") ? ", " + esc(val("ct")) : "") + ", " : ""}${esc(val("ce"))}${val("cp") ? ", " + esc(val("cp")) : ""}${val("cf") ? ", fax " + esc(val("cf")) : ""}</p>
+    <p>Bill to: ${esc(val("ba"))}, ${esc(val("bci"))}, ${esc(val("bs"))} ${esc(val("bz"))}</p>
+    <p>Delivery: Mon to Thu ${esc(val("dh1"))}; Fri ${esc(val("dh2"))}. Lift gate: ${esc(radio("lg"))}.</p>
+    ${taxable ? `<p>Ship to: ${esc(val("sa"))}, ${esc(val("sc"))}, ${esc(val("ss"))} ${esc(val("sz"))}</p>` : `<p>Business: ${esc(BT[val("bt")] || "")}. Use: ${esc(USE[radio("use")] || "pays sales tax")}.</p>
     <p>Ship to: ${esc(val("sa"))}, ${esc(val("sc"))}, ${esc(val("ss"))} ${esc(val("sz"))}${radio("pu") ? "; also picks up in " + esc(radio("pu")) : ""}</p>`}
     ${lines.map(l => `<p>${esc(l)}</p>`).join("")}`;
   go(5);
 }
-$("again").onclick = () => { ["co","cn","ct","ce","cp","sa","sc","sz"].forEach(id => $(id).value = ""); $("ss").value = ""; $("bt").value = ""; document.querySelectorAll('input[name=use]').forEach(r => r.checked = false); document.querySelector('input[name=pu][value=""]').checked = true; document.querySelector('input[name=tx][value=exempt]').checked = true; regQs(); go(1); };
+$("again").onclick = () => { ["co","cn","ct","ce","cp","cf","ba","bci","bz","sa","sc","sz","dh1","dh2"].forEach(id => $(id).value = ""); $("ss").value = ""; $("bs").value = ""; $("same").checked = false; document.querySelectorAll('input[name=lg]').forEach(r => r.checked = false); $("bt").value = ""; document.querySelectorAll('input[name=use]').forEach(r => r.checked = false); document.querySelector('input[name=pu][value=""]').checked = true; document.querySelector('input[name=tx][value=exempt]').checked = true; regQs(); go(1); };
 
 /* sample customer */
 $("fillDemo").onclick = () => {
   view("vCust");
-  Object.entries({co:"Harbor Candle Co.",ce:"dana@example.com",cp:"(201) 555-0142",sa:"120 Industrial Way",sc:"Secaucus",sz:"07094"}).forEach(([k,v]) => $(k).value = v);
-  $("ss").value = "NJ"; $("bt").value = "mfr";
+  Object.entries({co:"Harbor Candle Co.",ce:"dana@example.com",cp:"(201) 555-0142",ba:"120 Industrial Way",bci:"Secaucus",bz:"07094",sa:"120 Industrial Way",sc:"Secaucus",sz:"07094",dh1:"7 AM to 3 PM",dh2:"7 AM to 12 PM"}).forEach(([k,v]) => $(k).value = v);
+  $("ss").value = "NJ"; $("bs").value = "NJ"; document.querySelector('input[name=lg][value=No]').checked = true; $("bt").value = "mfr";
   document.querySelector('input[name=use][value=pack]').checked = true;
   regQs(); document.querySelector('input[name=reg_NJ][value=in]').checked = true;
   go(1);
@@ -564,8 +592,21 @@ if (location.protocol.startsWith("http") && !location.hostname.endsWith("claude.
   const oldBuild = build;
   build = function(){
     oldBuild();
+    /* every customer signs: the account details sheet always goes first, then any tax forms */
+    $("formArea").classList.remove("hidden");
+    $("padWrap").classList.remove("hidden");
     $("sig").parentElement.classList.add("hidden"); /* HelloSign takes the signature; keep printed name and title */
-    if (forms.some(f => f.k === "sign")) $("submit").textContent = "Continue to sign";
+    $("flag").textContent = "SIGN HERE";
+    $("s4h").textContent = "Review and sign";
+    if (!forms.some(f => f.k === "sign")) $("s4lead").textContent = "Look over your account details, then sign to confirm them.";
+    $("submit").textContent = "Continue to sign";
+    const sheet = [["Company", val("co")], ["Billing address", `${val("ba")}, ${val("bci")}, ${val("bs")} ${val("bz")}`],
+      ["Ship to", `${val("sa")}, ${val("sc")}, ${val("ss")} ${val("sz")}`], ["Phone", val("cp")], ["Email", val("ce") || "None"],
+      ...(val("cf") ? [["Fax", val("cf")]] : []), ["Delivery, Mon to Thu", val("dh1")], ["Delivery, Friday", val("dh2")], ["Lift gate", radio("lg")]];
+    $("picks").insertAdjacentHTML("afterbegin", `<div class="formpick"><div class="ic" aria-hidden="true"></div><div><div class="t">New account information</div><div class="s">Your details for B&amp;C</div></div><span class="sp"></span><button class="link" id="acctBtn" aria-expanded="false">Show details</button></div>
+      <div id="acctPv" class="hidden"><div class="sheet">${sheet.map(([k,v]) => `<div style="display:flex;gap:12px;padding:4px 0"><span style="min-width:150px;color:#6b7279">${esc(k)}</span><b style="font-weight:500">${esc(v)}</b></div>`).join("")}</div></div>`);
+    $("acctBtn").onclick = () => { const open = $("acctPv").classList.toggle("hidden"); $("acctBtn").textContent = open ? "Show details" : "Hide details"; $("acctBtn").setAttribute("aria-expanded", String(!open)); };
+    forms.forEach((f,i) => { if (f.k === "copy" && $("up"+i)) $("up"+i).closest(".file").innerHTML = `<p class="hint">Please email a copy of your ${esc(f.title)} to your salesperson. ${esc(NAME[f.st])} takes your own certificate instead of a signed form.</p>`; });
     const extra = [];
     forms.forEach((f,i) => {
       if (f.k !== "sign" || f.st !== "NJ" || !String(f.form).startsWith("ST-3")) return;
@@ -592,11 +633,10 @@ if (location.protocol.startsWith("http") && !location.hostname.endsWith("claude.
       if ($("sell"+i) && !$("sell"+i).value.trim()) miss.push("what you sell");
       if ($("home"+i) && !$("home"+i).value.trim()) miss.push("the state where you're registered");
     });
-    const signing = forms.some(f => f.k === "sign");
-    if (signing) { if (!val("cn")) miss.push("your printed name"); if (!val("ct")) miss.push("your title"); }
+    if (!val("cn")) miss.push("your printed name");
+    if (!val("ct")) miss.push("your title");
     $("e4").textContent = miss.length ? "Please add " + miss.join(", ") + "." : "";
     if (miss.length) return;
-    if (!signing) return finish();
 
     const taxIds = {}, registered = {};
     let sells = "", home = "";
@@ -606,10 +646,23 @@ if (location.protocol.startsWith("http") && !location.hostname.endsWith("claude.
       sells = sells || $("sell"+i)?.value.trim() || "";
       home = home || $("home"+i)?.value.trim() || "";
     });
+    const taxable = isTaxable();
+    const summary = plan.filter(p => !["sign","copy"].includes(p.k)).map(p => {
+      const n = NAME[p.st];
+      if (p.k === "reg") return `${n}: not registered there, so charge tax until they register.`;
+      if (p.k === "tax") return `${n}: charge tax (${p.why}).`;
+      if (p.k === "ask") return `${n}: send to the tax department for the right form.`;
+      return `${n}: no form needed.`;
+    });
+    plan.filter(p => p.k === "copy").forEach(p => summary.push(`${NAME[p.st]}: customer to email a copy of their ${p.title}.`));
+    if (!taxable && radio("use") === "none") summary.push("Customer asked to be charged sales tax.");
     const body = {
-      rep_email: rep, company: val("co"), signer_email: val("ce"), phone: val("cp"),
+      rep_email: rep, company: val("co"), signer_email: val("ce"), phone: val("cp"), fax: val("cf"),
+      billing_street: val("ba"), billing_city: val("bci"), billing_state: val("bs"), billing_zip: val("bz"),
       street: val("sa"), city: val("sc"), state: val("ss"), zip: val("sz"), pickup: radio("pu"),
-      use: radio("use"), registered, tax_ids: taxIds, business_type: BT[val("bt")] || "",
+      delivery_mon_thu: val("dh1"), delivery_fri: val("dh2"), lift_gate: radio("lg"),
+      taxable, use: taxable ? "" : radio("use"), sign_states: forms.filter(f => f.k === "sign").map(f => f.st),
+      registered, tax_ids: taxIds, business_type: BT[val("bt")] || "", tax_summary: summary,
       sells, home_state: home, signer_name: val("cn"), signer_title: val("ct"),
     };
     const btn = $("submit"); btn.disabled = true; btn.textContent = "Preparing your form…";

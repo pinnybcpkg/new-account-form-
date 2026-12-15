@@ -15,16 +15,18 @@ Settings come from environment variables, never from the page:
 Run: python3 server.py
 """
 import sys, traceback
-import base64, json, os, re, uuid, urllib.request, urllib.error, urllib.parse
+import base64, datetime, json, os, re, uuid, urllib.request, urllib.error, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from fill import fill, pick_form, CONFIG
+import account_sheet
+from zoneinfo import ZoneInfo
 
 API = "https://api.hellosign.com/v3"
 KEY = os.environ.get("DROPBOX_SIGN_API_KEY", "").strip()
 CLIENT_ID = os.environ.get("DROPBOX_SIGN_CLIENT_ID", "").strip()
 TEST_MODE = os.environ.get("TEST_MODE", "1") != "0"
 REP_DOMAIN = os.environ.get("ALLOWED_REP_DOMAIN", "bcpkg.com").lower()
-REQUIRED = ["rep_email", "company", "street", "city", "state", "zip", "use", "signer_name", "signer_email"]
+REQUIRED = ["rep_email", "company", "street", "city", "state", "zip", "signer_name"]
 
 
 def _call(method, path, fields=None, files=None):
@@ -57,48 +59,54 @@ def start(answers):
     rep = answers["rep_email"].strip().lower()
     if not re.fullmatch(r"[^@\s]+@" + re.escape(REP_DOMAIN), rep):
         return 400, {"error": "rep_email must be a B&C address"}
-    states = [answers["state"]]
-    if answers.get("pickup") and answers["pickup"] != answers["state"]:
-        states.append(answers["pickup"])  # picking up at a B&C warehouse also needs that state's form
+    taxable = bool(answers.get("taxable"))
+    use = answers.get("use") or ""
     registered = answers.get("registered") or {}
     tax_ids = answers.get("tax_ids") or {}
-    keys = []
-    for st in states:
-        key = pick_form(st, answers["use"], bool(registered.get(st)))
-        if key is None:
-            return 422, {"error": "no_form_yet", "state": st}
+    # the page decides which states need a signed form; the server finds the PDF for each
+    sign_states = [] if taxable or use in ("", "none") else [s for s in (answers.get("sign_states") or []) if s]
+    keys, key_states, pending = [], [], []
+    for st in sign_states:
+        key = pick_form(st, use, bool(registered.get(st, True)))
         if key == "UPLOAD":
-            return 200, {"upload": True, "state": st}
-        keys.append(key)
+            continue  # customer sends a copy of their own certificate
+        if key is None:
+            pending.append(st)  # form not online yet; the salesperson sends it
+            continue
+        keys.append(key); key_states.append(st)
 
     if not (KEY and CLIENT_ID):
         return 503, {"error": "not_configured"}
-    files, per_doc = [], []
+    titles = [CONFIG["forms"][k]["title"] for k in keys]
+    today = datetime.datetime.now(ZoneInfo("America/New_York")).strftime("%m/%d/%Y")
+    sheet, sheet_fields = account_sheet.build(answers, titles, pending, answers.get("tax_summary") or [], today)
+    files, per_doc = [("files[0]", ("New-account-information.pdf", sheet))], [sheet_fields]
     for i, key in enumerate(keys):
-        data = dict(answers, tax_id=tax_ids.get(states[i]) or answers.get("tax_id", ""),
+        data = dict(answers, tax_id=tax_ids.get(key_states[i]) or answers.get("tax_id", ""),
                     bc_nj_tax_id=os.environ.get("BC_NJ_TAX_ID", ""))
         pdf, fields = fill(key, data)
-        files.append((f"files[{i}]", (f"{key}.pdf", pdf)))
+        files.append((f"files[{i + 1}]", (f"{key}.pdf", pdf)))
         per_doc.append(fields)
-    titles = [CONFIG["forms"][k]["title"] for k in keys]
+    signer = (answers.get("signer_email") or "").strip() or rep  # fax-only customers: the rep signs off the copy
     form = [
         ("client_id", CLIENT_ID),
         ("test_mode", "1" if TEST_MODE else "0"),
-        ("title", f"{answers['company']} - sales tax exemption"[:255]),
-        ("subject", "B&C Industries sales tax exemption form"),
+        ("title", f"{answers['company']} - new account"[:255]),
+        ("subject", "B&C Industries new account"),
         ("message", "Thank you for setting up your account with B&C Industries."),
-        ("signers[0][email_address]", answers["signer_email"].strip()),
+        ("signers[0][email_address]", signer),
         ("signers[0][name]", answers["signer_name"].strip()),
-        ("cc_email_addresses[0]", rep),
         ("form_fields_per_document", json.dumps(per_doc)),
         ("signing_options[draw]", "1"), ("signing_options[type]", "1"),
         ("signing_options[upload]", "0"), ("signing_options[phone]", "0"),
         ("signing_options[default_type]", "draw"),
     ]
+    if signer.lower() != rep:
+        form.append(("cc_email_addresses[0]", rep))
     sr = _call("POST", "/signature_request/create_embedded", form, files)["signature_request"]
     sig_id = sr["signatures"][0]["signature_id"]
     url = _call("GET", f"/embedded/sign_url/{sig_id}")["embedded"]["sign_url"]
-    return 200, {"sign_url": url, "client_id": CLIENT_ID, "forms": titles,
+    return 200, {"sign_url": url, "client_id": CLIENT_ID, "forms": titles, "pending": pending,
                  "request_id": sr["signature_request_id"], "test_mode": TEST_MODE}
 
 
