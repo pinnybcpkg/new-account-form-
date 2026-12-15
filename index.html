@@ -166,6 +166,11 @@ details.rep summary{cursor:pointer;font-weight:600;color:var(--mute);font-size:1
           <div><label for="bs">State</label><select id="bs" autocomplete="billing address-level1"></select></div>
           <div><label for="bz">ZIP code</label><input id="bz" inputmode="numeric" autocomplete="billing postal-code"></div>
         </div>
+        <div class="q"><span class="lab">Will you pay by credit card? <small>Our office will call you to take the card details. Please don't type card numbers here.</small></span>
+          <div class="opts two" id="ccBox">
+            <label class="opt"><input type="radio" name="cc" value="Yes"> Yes</label>
+            <label class="opt"><input type="radio" name="cc" value="No"> No</label>
+          </div></div>
         <label style="margin-top:18px">How should we handle sales tax?</label>
         <div class="opts" id="txBox">
           <label class="opt"><input type="radio" name="tx" value="exempt" checked><span>We're tax-exempt<small>We'll help you pick and sign the right exemption form</small></span></label>
@@ -405,6 +410,7 @@ function check(n){
   need.forEach(([id,l]) => { if (!val(id)) miss.push(l); });
   if (n === 1 && !val("ce") && !val("cf")) miss.push("an email or a fax number");
   if (n === 1 && val("ce") && !okMail(val("ce"))) miss.push("a full email address");
+  if (n === 1 && !radio("cc")) miss.push("whether you'll pay by credit card");
   if (n === 2 && !radio("lg")) miss.push("whether you need a lift gate");
   if (n === 3){
     if (!radio("use")) miss.push("what you'll use our products for");
@@ -545,6 +551,7 @@ function finish(){
     <p><span class="k">Attached</span>${files.length ? files.map(esc).join("<br>") : "Nothing"}</p>
     <hr style="border:0;border-top:1px solid var(--line);margin:10px 0">
     <p>Contact: ${val("cn") ? esc(val("cn")) + (val("ct") ? ", " + esc(val("ct")) : "") + ", " : ""}${esc(val("ce"))}${val("cp") ? ", " + esc(val("cp")) : ""}${val("cf") ? ", fax " + esc(val("cf")) : ""}</p>
+    <p>Pays by credit card: ${esc(radio("cc"))}${radio("cc") === "Yes" ? " (call for card details)" : ""}</p>
     <p>Bill to: ${esc(val("ba"))}, ${esc(val("bci"))}, ${esc(val("bs"))} ${esc(val("bz"))}</p>
     <p>Delivery: Mon to Thu ${esc(val("dh1"))}; Fri ${esc(val("dh2"))}. Lift gate: ${esc(radio("lg"))}.</p>
     ${taxable ? `<p>Ship to: ${esc(val("sa"))}, ${esc(val("sc"))}, ${esc(val("ss"))} ${esc(val("sz"))}</p>` : `<p>Business: ${esc(BT[val("bt")] || "")}. Use: ${esc(USE[radio("use")] || "pays sales tax")}.</p>
@@ -552,13 +559,13 @@ function finish(){
     ${lines.map(l => `<p>${esc(l)}</p>`).join("")}`;
   go(5);
 }
-$("again").onclick = () => { ["co","cn","ct","ce","cp","cf","ba","bci","bz","sa","sc","sz","dh1","dh2"].forEach(id => $(id).value = ""); $("ss").value = ""; $("bs").value = ""; $("same").checked = false; document.querySelectorAll('input[name=lg]').forEach(r => r.checked = false); $("bt").value = ""; document.querySelectorAll('input[name=use]').forEach(r => r.checked = false); document.querySelector('input[name=pu][value=""]').checked = true; document.querySelector('input[name=tx][value=exempt]').checked = true; regQs(); go(1); };
+$("again").onclick = () => { ["co","cn","ct","ce","cp","cf","ba","bci","bz","sa","sc","sz","dh1","dh2"].forEach(id => $(id).value = ""); $("ss").value = ""; $("bs").value = ""; $("same").checked = false; document.querySelectorAll('input[name=lg], input[name=cc]').forEach(r => r.checked = false); $("bt").value = ""; document.querySelectorAll('input[name=use]').forEach(r => r.checked = false); document.querySelector('input[name=pu][value=""]').checked = true; document.querySelector('input[name=tx][value=exempt]').checked = true; regQs(); go(1); };
 
 /* sample customer */
 $("fillDemo").onclick = () => {
   view("vCust");
   Object.entries({co:"Harbor Candle Co.",ce:"dana@example.com",cp:"(201) 555-0142",ba:"120 Industrial Way",bci:"Secaucus",bz:"07094",sa:"120 Industrial Way",sc:"Secaucus",sz:"07094",dh1:"7 AM to 3 PM",dh2:"7 AM to 12 PM"}).forEach(([k,v]) => $(k).value = v);
-  $("ss").value = "NJ"; $("bs").value = "NJ"; document.querySelector('input[name=lg][value=No]').checked = true; $("bt").value = "mfr";
+  $("ss").value = "NJ"; $("bs").value = "NJ"; document.querySelector('input[name=lg][value=No]').checked = true; document.querySelector('input[name=cc][value=No]').checked = true; $("bt").value = "mfr";
   document.querySelector('input[name=use][value=pack]').checked = true;
   regQs(); document.querySelector('input[name=reg_NJ][value=in]').checked = true;
   go(1);
@@ -601,7 +608,7 @@ if (location.protocol.startsWith("http") && !location.hostname.endsWith("claude.
     if (!forms.some(f => f.k === "sign")) $("s4lead").textContent = "Look over your account details, then sign to confirm them.";
     $("submit").textContent = "Continue to sign";
     const sheet = [["Company", val("co")], ["Billing address", `${val("ba")}, ${val("bci")}, ${val("bs")} ${val("bz")}`],
-      ["Ship to", `${val("sa")}, ${val("sc")}, ${val("ss")} ${val("sz")}`], ["Phone", val("cp")], ["Email", val("ce") || "None"],
+      ["Ship to", `${val("sa")}, ${val("sc")}, ${val("ss")} ${val("sz")}`], ["Phone", val("cp")], ["Email", val("ce") || "None"], ["Pays by credit card", radio("cc")],
       ...(val("cf") ? [["Fax", val("cf")]] : []), ["Delivery, Mon to Thu", val("dh1")], ["Delivery, Friday", val("dh2")], ["Lift gate", radio("lg")]];
     $("picks").insertAdjacentHTML("afterbegin", `<div class="formpick"><div class="ic" aria-hidden="true"></div><div><div class="t">New account information</div><div class="s">Your details for B&amp;C</div></div><span class="sp"></span><button class="link" id="acctBtn" aria-expanded="false">Show details</button></div>
       <div id="acctPv" class="hidden"><div class="sheet">${sheet.map(([k,v]) => `<div style="display:flex;gap:12px;padding:4px 0"><span style="min-width:150px;color:#6b7279">${esc(k)}</span><b style="font-weight:500">${esc(v)}</b></div>`).join("")}</div></div>`);
@@ -660,6 +667,7 @@ if (location.protocol.startsWith("http") && !location.hostname.endsWith("claude.
       rep_email: rep, company: val("co"), signer_email: val("ce"), phone: val("cp"), fax: val("cf"),
       billing_street: val("ba"), billing_city: val("bci"), billing_state: val("bs"), billing_zip: val("bz"),
       street: val("sa"), city: val("sc"), state: val("ss"), zip: val("sz"), pickup: radio("pu"),
+      pay_method: radio("cc") === "Yes" ? "Credit card. Call the customer for card details." : "Not by credit card",
       delivery_mon_thu: val("dh1"), delivery_fri: val("dh2"), lift_gate: radio("lg"),
       taxable, use: taxable ? "" : radio("use"), sign_states: forms.filter(f => f.k === "sign").map(f => f.st),
       registered, tax_ids: taxIds, business_type: BT[val("bt")] || "", tax_summary: summary,
