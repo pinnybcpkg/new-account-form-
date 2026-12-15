@@ -51,7 +51,7 @@ def build(d, forms_attached, pending_states, tax_lines, today):
     y = H - m
 
     c.setFillColorRGB(*ORANGE); c.rect(m, y - 6, 36, 6, stroke=0, fill=1)
-    c.setFillColorRGB(*INK); c.setFont(BOLD, 18); c.drawString(m, y - 30, "New Account Information")
+    c.setFillColorRGB(*INK); c.setFont(BOLD, 18); c.drawString(m, y - 30, "New Location Information" if d.get("flow") == "location" else "New Account Information")
     c.setFont(FONT, 10); c.setFillColorRGB(*GREY)
     c.drawString(m, y - 46, "B&C Industries · 738 Schuyler Ave, Lyndhurst, NJ 07071")
     c.drawRightString(W - m, y - 46, f"Submitted {today}")
@@ -76,7 +76,10 @@ def build(d, forms_attached, pending_states, tax_lines, today):
 
     section("Company")
     row("Company name", d.get("company"))
-    row("Billing address", _addr(d.get("billing_street"), d.get("billing_city"), d.get("billing_state"), d.get("billing_zip")))
+    if d.get("flow") == "location":
+        row("Existing account", ("Account " + d["account_number"] + ", " if d.get("account_number") else "") + "adding a new location")
+    else:
+        row("Billing address", _addr(d.get("billing_street"), d.get("billing_city"), d.get("billing_state"), d.get("billing_zip")))
     row("Phone", d.get("phone"))
     row("Email", d.get("signer_email") or "None given")
     if d.get("fax"):
@@ -87,7 +90,7 @@ def build(d, forms_attached, pending_states, tax_lines, today):
         row("Payment", d.get("pay_method"))
 
     section("Shipping and delivery")
-    row("Ship-to address", _addr(d.get("street"), d.get("city"), d.get("state"), d.get("zip")))
+    row("New location address" if d.get("flow") == "location" else "Ship-to address", _addr(d.get("street"), d.get("city"), d.get("state"), d.get("zip")))
     row("Delivery hours, Mon to Thu", d.get("delivery_mon_thu"))
     row("Delivery hours, Friday", d.get("delivery_fri"))
     row("Lift gate needed", d.get("lift_gate"))

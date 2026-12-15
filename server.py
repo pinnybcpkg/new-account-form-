@@ -15,7 +15,7 @@ Settings come from environment variables, never from the page:
 Run: python3 server.py
 """
 import sys, traceback
-import base64, datetime, json, os, re, uuid, urllib.request, urllib.error, urllib.parse
+import base64, datetime, io, json, os, re, uuid, urllib.request, urllib.error, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from fill import fill, pick_form, CONFIG
 import account_sheet
@@ -84,23 +84,26 @@ def sign(answers, ip, agent):
     who = ", ".join(x for x in [answers.get("signer_name", "").strip(), (answers.get("signer_title") or "").strip()] if x)
     rows = [("Company", answers["company"]), ("Signed by", who), ("Signer email", customer or "None given (fax)"),
             ("Salesperson", rep), ("Signed at", f"{signed_et} ({signed_utc})"), ("IP address", ip),
-            ("Browser", (agent or "")[:180]), ("Documents", "; ".join(["New account information"] + titles)),
+            ("Browser", (agent or "")[:180]), ("Documents", "; ".join(["New location information" if answers.get("flow") == "location" else "New account information"] + titles)),
             ("Agreement", sign_local.CONSENT), ("Fingerprint (SHA-256)", fingerprint),
             ("Mode", "TEST, not for real use" if TEST_MODE else "Live")]
     record = sign_local.record_page({"rows": rows}, sig_png)
     final = sign_local.packet([signed_only], record)
     name = re.sub(r"[^A-Za-z0-9 &.-]+", "", answers["company"]).strip()[:60] or "Customer"
-    filename = f"{name} - B&C new account - signed.pdf"
+    loc = answers.get("flow") == "location"
+    kind = "new location" if loc else "new account"
+    filename = f"{name} - B&C {kind} - signed.pdf"
     print(f"signed packet {fingerprint[:12]} docs={len(docs)} test={TEST_MODE} email_ready={sign_local.email_ready()}", flush=True)
 
     emailed = False
     if sign_local.email_ready():
-        subject = ("TEST - " if TEST_MODE else "") + f"{answers['company']} - B&C new account forms, signed"
+        subject = ("TEST - " if TEST_MODE else "") + f"{answers['company']} - B&C {kind} forms, signed"
         if TEST_MODE:  # tests go to the salesperson only
             to, cc = [rep], []
         else:
             to, cc = ([customer], [rep]) if customer and customer.lower() != rep else ([rep], [])
-        text = (f"Thank you for setting up your account with B&C Industries.\n\n"
+        text = (("Thank you for adding a new location to your B&C Industries account.\n\n" if loc else
+                 "Thank you for setting up your account with B&C Industries.\n\n") +
                 f"The signed forms for {answers['company']} are attached. Signed by {who} on {signed_et}.\n\n"
                 f"Your salesperson is {rep}.")
         for attempt in (1, 2):  # the email is the only copy, so try twice before giving up
