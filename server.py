@@ -19,8 +19,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from fill import fill, pick_form, CONFIG
 
 API = "https://api.hellosign.com/v3"
-KEY = os.environ.get("DROPBOX_SIGN_API_KEY", "")
-CLIENT_ID = os.environ.get("DROPBOX_SIGN_CLIENT_ID", "")
+KEY = os.environ.get("DROPBOX_SIGN_API_KEY", "").strip()
+CLIENT_ID = os.environ.get("DROPBOX_SIGN_CLIENT_ID", "").strip()
 TEST_MODE = os.environ.get("TEST_MODE", "1") != "0"
 REP_DOMAIN = os.environ.get("ALLOWED_REP_DOMAIN", "bcpkg.com").lower()
 REQUIRED = ["rep_email", "company", "street", "city", "state", "zip", "use", "signer_name", "signer_email"]
@@ -117,7 +117,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
         elif path == "/health":
-            self._send(200, {"ok": True, "test_mode": TEST_MODE, "configured": bool(KEY and CLIENT_ID)})
+            self._send(200, {"ok": True, "test_mode": TEST_MODE, "configured": bool(KEY and CLIENT_ID),
+                            "api_key_set": bool(KEY.strip()), "api_key_placeholder": KEY.strip().upper().startswith("PASTE"),
+                            "client_id_set": bool(CLIENT_ID.strip())})
         else:
             self._send(404, {"error": "not found"})
 
