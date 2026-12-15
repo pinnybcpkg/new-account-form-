@@ -384,6 +384,8 @@ function setFlow(){
   if (loc) { $("same").checked = false; document.querySelector('input[name=pu][value=""]').checked = true; }
   $("coLab").textContent = loc ? "Company name on your B&C account" : "Company legal name";
   $("hello").textContent = loc ? "Let's get the tax form for your new location. It takes about a minute." : "Let's set up your account. It takes about two minutes.";
+  const tl = document.querySelector('input[name=tx][value=taxable]').nextElementSibling.firstChild;
+  tl.textContent = loc ? "I will pay tax at this location" : "I will pay tax, make my account taxable";
   $("txLab").textContent = loc ? "How should we handle sales tax at the new location?" : "How should we handle sales tax?";
   $("st1").textContent = loc ? " · Your account" : " · Your company";
   $("st2").textContent = loc ? " · New location" : " · Shipping";
