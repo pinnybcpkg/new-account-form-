@@ -104,6 +104,8 @@ def start(answers):
     if signer.lower() != rep:
         form.append(("cc_email_addresses[0]", rep))
     sr = _call("POST", "/signature_request/create_embedded", form, files)["signature_request"]
+    print(f"started request {sr['signature_request_id']} signer_is_rep={signer.lower() == rep} "
+          f"rep_on_cc={signer.lower() != rep}", flush=True)
     sig_id = sr["signatures"][0]["signature_id"]
     url = _call("GET", f"/embedded/sign_url/{sig_id}")["embedded"]["sign_url"]
     return 200, {"sign_url": url, "client_id": CLIENT_ID, "forms": titles, "pending": pending,
@@ -144,7 +146,26 @@ class Handler(BaseHTTPRequestHandler):
         self._send(code, obj)
 
 
+def report_recent():
+    """Log the status of the last few signing requests (no emails or secrets), to check copies went out."""
+    try:
+        reqs = _call("GET", "/signature_request/list?page_size=5")["signature_requests"]
+        for r in reqs:
+            sig = (r.get("signatures") or [{}])[0]
+            ccs = [c.lower() for c in (r.get("cc_email_addresses") or [])]
+            signer = (sig.get("signer_email_address") or "").lower()
+            created = datetime.datetime.fromtimestamp(r.get("created_at") or 0, ZoneInfo("America/New_York"))
+            print(f"recent request {r.get('signature_request_id')} created={created:%m/%d %I:%M %p} ET "
+                  f"title={r.get('title')!r} complete={r.get('is_complete')} error={r.get('has_error')} "
+                  f"signer_status={sig.get('status_code')} cc_count={len(ccs)} signer_same_as_cc={signer in ccs} "
+                  f"signer_domain={signer.split('@')[-1] if signer else ''}", flush=True)
+    except Exception as e:
+        print(f"recent request check failed: {e}", flush=True)
+
+
 if __name__ == "__main__":
+    if KEY:
+        import threading; threading.Thread(target=report_recent, daemon=True).start()
     port = int(os.environ.get("PORT", "8080"))
     print(f"Listening on {port}, test_mode={TEST_MODE}")
     ThreadingHTTPServer(("", port), Handler).serve_forever()
