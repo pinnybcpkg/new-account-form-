@@ -106,10 +106,10 @@ def fill(form_key, data):
                 text = ""
             _draw(c, text, rect, bool(int(ff) & 4096))
         c.save(); buf.seek(0)
+        page = writer.add_page(page)  # newer pypdf needs the page attached before merging
         page.merge_page(PdfReader(buf).pages[0])
         if "/Annots" in page:
             page[NameObject("/Annots")] = keep
-        writer.add_page(page)
     if "/AcroForm" in writer._root_object:
         del writer._root_object["/AcroForm"]
     out = io.BytesIO(); writer.write(out)
