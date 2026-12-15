@@ -7,9 +7,6 @@ the same signature and date boxes that fill.py and account_sheet.py already mark
 Email settings come from environment variables set in Render (never from the page):
   M365_TENANT_ID, M365_CLIENT_ID, M365_CLIENT_SECRET  an Entra app with Graph Mail.Send (application)
   MAIL_FROM                                           the B&C mailbox the email is sent from
-  SP_DRIVE_ID   the SharePoint document library that keeps signed copies (same app, Graph Sites.Selected
-                or Files.ReadWrite.All application permission)
-  SP_FOLDER     folder in that library, default "New account forms"
 """
 import base64, datetime, hashlib, io, json, os, urllib.parse, urllib.request, urllib.error
 from zoneinfo import ZoneInfo
@@ -26,16 +23,10 @@ CONSENT = ("I agree to sign these documents electronically. My drawn signature p
            "has the same effect as my handwritten signature.")
 
 
-SP_DRIVE_ID = os.environ.get("SP_DRIVE_ID", "").strip()
-SP_FOLDER = os.environ.get("SP_FOLDER", "New account forms").strip().strip("/")
-
-
 def email_ready():
     return all(MAIL.values())
 
 
-def storage_ready():
-    return bool(SP_DRIVE_ID and MAIL["M365_TENANT_ID"] and MAIL["M365_CLIENT_ID"] and MAIL["M365_CLIENT_SECRET"])
 
 
 def decode_png(data_url):
@@ -162,16 +153,3 @@ def send_mail(to, cc, subject, text, filename, pdf):
     _post(f"https://graph.microsoft.com/v1.0/users/{urllib.parse.quote(MAIL['MAIL_FROM'])}/sendMail",
           json.dumps(msg).encode(), {"Authorization": f"Bearer {tok}", "Content-Type": "application/json"})
 
-
-def save_copy(filename, pdf, test=False):
-    """Upload the signed packet to SharePoint: <SP_FOLDER>/<year>/<file>, or <SP_FOLDER>/Test/<file> in test mode."""
-    sub = "Test" if test else filename[:4]
-    path = "/".join(urllib.parse.quote(x) for x in [SP_FOLDER, sub, filename])
-    url = f"https://graph.microsoft.com/v1.0/drives/{urllib.parse.quote(SP_DRIVE_ID)}/root:/{path}:/content?@microsoft.graph.conflictBehavior=rename"
-    req = urllib.request.Request(url, data=pdf, method="PUT",
-                                 headers={"Authorization": f"Bearer {_token()}", "Content-Type": "application/pdf"})
-    try:
-        with urllib.request.urlopen(req, timeout=60) as r:
-            return json.loads(r.read() or b"{}").get("webUrl", "")
-    except urllib.error.HTTPError as e:
-        raise RuntimeError(f"SharePoint {e.code}: {e.read().decode(errors='replace')[:400]}")

@@ -686,7 +686,12 @@ if (location.protocol.startsWith("http") && !location.hostname.endsWith("claude.
     try {
       const r = await fetch("/api/sign", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)});
       const out = await r.json();
-      if (!r.ok) throw new Error(out.error === "too_many" ? "Too many tries from this connection. Please wait a bit and try again." : out.error === "missing" ? "Please fill in everything marked above, then try again." : "Something went wrong signing your form. Please try again.");
+      if (out.error === "email_failed") {  /* the signed copy didn't go out: give it to the customer so it isn't lost */
+        const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(out.pdf_b64), c => c.charCodeAt(0))], {type: "application/pdf"}));
+        $("e4").innerHTML = `We couldn't email your signed forms. Please <a href="${url}" download="${esc(out.filename)}">download them here</a> and email them to ${esc(rep || "your salesperson")}, or try again in a few minutes.`;
+        return;
+      }
+      if (!r.ok) throw new Error(out.error === "email_not_ready" ? "Online signing isn't switched on yet. Please ask your salesperson for the forms." : out.error === "too_many" ? "Too many tries from this connection. Please wait a bit and try again." : out.error === "missing" ? "Please fill in everything marked above, then try again." : "Something went wrong signing your form. Please try again.");
       finish();
       if (out.pdf_b64) {  /* test mode: let the tester check the signed packet */
         const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(out.pdf_b64), c => c.charCodeAt(0))], {type: "application/pdf"}));

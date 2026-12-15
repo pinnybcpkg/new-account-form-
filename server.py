@@ -11,7 +11,6 @@ Settings come from environment variables, never from the page:
   ALLOWED_REP_DOMAIN      default "bcpkg.com"
   BC_NJ_TAX_ID            B&C's NJ registration number, printed on the ST-3NR
   M365_TENANT_ID, M365_CLIENT_ID, M365_CLIENT_SECRET, MAIL_FROM   see sign_local.py
-  SP_DRIVE_ID, SP_FOLDER  SharePoint document library and folder for signed copies
   PORT                    default 8080
 Run: python3 server.py
 """
@@ -50,6 +49,8 @@ def sign(answers, ip, agent):
         return 400, {"error": "missing", "fields": ["signature"]}
     if not answers.get("consent"):
         return 400, {"error": "missing", "fields": ["consent"]}
+    if not TEST_MODE and not sign_local.email_ready():
+        return 503, {"error": "email_not_ready"}  # live signing needs email, since the email is the only copy
     if _too_many(ip):
         return 429, {"error": "too_many"}
     taxable = bool(answers.get("taxable"))
@@ -102,21 +103,17 @@ def sign(answers, ip, agent):
         text = (f"Thank you for setting up your account with B&C Industries.\n\n"
                 f"The signed forms for {answers['company']} are attached. Signed by {who} on {signed_et}.\n\n"
                 f"Your salesperson is {rep}.")
-        try:
-            sign_local.send_mail(to, cc, subject, text, filename, final)
-            emailed = True
-            print(f"emailed packet {fingerprint[:12]} to {len(to)} + cc {len(cc)}", flush=True)
-        except Exception as e:
-            print(f"email failed for packet {fingerprint[:12]}: {e}", flush=True)
-    stored = False
-    if sign_local.storage_ready():
-        try:
-            day = date_text.split("/")
-            sign_local.save_copy(f"{day[2]}-{day[0]}-{day[1]} {filename}", final, test=TEST_MODE)
-            stored = True
-        except Exception as e:
-            print(f"saving copy failed for packet {fingerprint[:12]}: {e}", flush=True)
-    out = {"ok": True, "emailed": emailed, "stored": stored, "forms": titles, "pending": pending, "test_mode": TEST_MODE}
+        for attempt in (1, 2):  # the email is the only copy, so try twice before giving up
+            try:
+                sign_local.send_mail(to, cc, subject, text, filename, final)
+                emailed = True
+                print(f"emailed packet {fingerprint[:12]} to {len(to)} + cc {len(cc)}", flush=True)
+                break
+            except Exception as e:
+                print(f"email attempt {attempt} failed for packet {fingerprint[:12]}: {e}", flush=True)
+        if not emailed:  # never lose the signed copy: hand it back so the customer can download it
+            return 502, {"error": "email_failed", "filename": filename, "pdf_b64": base64.b64encode(final).decode()}
+    out = {"ok": True, "emailed": emailed, "forms": titles, "pending": pending, "test_mode": TEST_MODE}
     if TEST_MODE:  # in test mode the page offers the signed copy for download, so it can be checked
         out.update(filename=filename, pdf_b64=base64.b64encode(final).decode())
     return 200, out
@@ -138,8 +135,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
         elif path == "/health":
-            self._send(200, {"ok": True, "test_mode": TEST_MODE, "email_ready": sign_local.email_ready(),
-                             "storage_ready": sign_local.storage_ready()})
+            self._send(200, {"ok": True, "test_mode": TEST_MODE, "email_ready": sign_local.email_ready()})
         else:
             self._send(404, {"error": "not found"})
 
