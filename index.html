@@ -564,7 +564,7 @@ if (location.protocol.startsWith("http") && !location.hostname.endsWith("claude.
   const oldBuild = build;
   build = function(){
     oldBuild();
-    $("padWrap").classList.add("hidden");
+    $("sig").parentElement.classList.add("hidden"); /* HelloSign takes the signature; keep printed name and title */
     if (forms.some(f => f.k === "sign")) $("submit").textContent = "Continue to sign";
     const extra = [];
     forms.forEach((f,i) => {
