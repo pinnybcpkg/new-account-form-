@@ -14,6 +14,7 @@ Settings come from environment variables, never from the page:
   PORT                    default 8080
 Run: python3 server.py
 """
+import sys, traceback
 import base64, json, os, re, uuid, urllib.request, urllib.error, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from fill import fill, pick_form, CONFIG
@@ -130,6 +131,7 @@ class Handler(BaseHTTPRequestHandler):
             n = min(int(self.headers.get("Content-Length", 0)), 100_000)
             code, obj = start(json.loads(self.rfile.read(n) or b"{}"))
         except Exception as e:  # report, don't crash
+            traceback.print_exc(); sys.stderr.flush()
             code, obj = 502, {"error": str(e)}
         self._send(code, obj)
 
