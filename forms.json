@@ -1,64 +1,1323 @@
 {
-  "_about": "Which PDF to use for each state/use/registration answer, and what goes in each box. Keys in {braces} come from the customer page. 'sig' and 'date' become the HelloSign signature and date-signed boxes. Any box not listed is left blank; checkboxes keep the ticks already in the PDF.",
-  "pick": {
-    "NJ": {
-      "resale": {"in": "NJ_ST3_RESALE", "out": "NJ_ST3NR_RESALE"},
-      "mfg":    {"in": "NJ_ST3_MFG",    "out": "NJ_ST3NR_MFG"},
-      "pack":   {"in": "NJ_ST4_PACK",   "out": "NJ_ST4_PACK_NR"},
-      "mach":   {"in": "NJ_ST4_MACH",   "out": "NJ_ST4_MACH_NR"},
-      "np":     {"in": "UPLOAD",        "out": "UPLOAD"}
-    }
+ "_about": "Which PDF to use for each state/use/registration answer, and what goes in each box. Keys in {braces} come from the customer page. 'sig' and 'date' become the HelloSign signature and date-signed boxes. Any box not listed is left blank; checkboxes keep the ticks already in the PDF.",
+ "pick": {
+  "NJ": {
+   "resale": {
+    "in": "NJ_ST3_RESALE",
+    "out": "NJ_ST3NR_RESALE"
+   },
+   "mfg": {
+    "in": "NJ_ST3_MFG",
+    "out": "NJ_ST3NR_MFG"
+   },
+   "pack": {
+    "in": "NJ_ST4_PACK",
+    "out": "NJ_ST4_PACK_NR"
+   },
+   "mach": {
+    "in": "NJ_ST4_MACH",
+    "out": "NJ_ST4_MACH_NR"
+   },
+   "np": {
+    "in": "UPLOAD",
+    "out": "UPLOAD"
+   }
   },
-  "forms": {
-    "NJ_ST3_RESALE": {"pdf": "nj/NJ_ST-3_Resale_In-State.pdf", "title": "NJ ST-3 Resale Certificate", "fields": "ST3"},
-    "NJ_ST3_MFG":    {"pdf": "nj/NJ_ST-3_Manufacturing_In-State.pdf", "title": "NJ ST-3 Resale Certificate (component part)", "fields": "ST3"},
-    "NJ_ST3NR_RESALE": {"pdf": "nj/NJ_ST3NR_Resale_Out-of-State.pdf", "title": "NJ ST-3NR Resale Certificate", "fields": "ST3NR"},
-    "NJ_ST3NR_MFG":    {"pdf": "nj/NJ_ST3NR_Manufacturing_Out-of-State.pdf", "title": "NJ ST-3NR Resale Certificate (component part)", "fields": "ST3NR"},
-    "NJ_ST4_PACK":    {"pdf": "nj/NJ_ST-4_Packaging.pdf", "title": "NJ ST-4 Exempt Use Certificate (packaging)", "fields": "ST4", "purpose": "Packaging materials used to package our products for delivery to our customers (N.J.S.A. 54:32B-8.15)", "id_box": "Purchaser state tax id"},
-    "NJ_ST4_PACK_NR": {"pdf": "nj/NJ_ST-4_Packaging.pdf", "title": "NJ ST-4 Exempt Use Certificate (packaging)", "fields": "ST4", "purpose": "Packaging materials used to package our products for delivery to our customers (N.J.S.A. 54:32B-8.15). Eligible Nonregistered Purchaser.", "id_box": "Out of state tax id number"},
-    "NJ_ST4_MACH":    {"pdf": "nj/NJ_ST-4_Machinery+Packaging.pdf", "title": "NJ ST-4 Exempt Use Certificate (machinery and packaging)", "fields": "ST4", "purpose": "Machinery and equipment used directly in manufacturing (N.J.S.A. 54:32B-8.13a) and packaging materials for our products (N.J.S.A. 54:32B-8.15)", "id_box": "Purchaser state tax id"},
-    "NJ_ST4_MACH_NR": {"pdf": "nj/NJ_ST-4_Machinery+Packaging.pdf", "title": "NJ ST-4 Exempt Use Certificate (machinery and packaging)", "fields": "ST4", "purpose": "Machinery and equipment used directly in manufacturing (N.J.S.A. 54:32B-8.13a) and packaging materials for our products (N.J.S.A. 54:32B-8.15). Eligible Nonregistered Purchaser.", "id_box": "Out of state tax id number"}
+  "CA": {
+   "resale": {
+    "in": "CA_230_RESALE_IN",
+    "out": null
+   },
+   "pack": {
+    "in": "CA_230_PACK_IN",
+    "out": null
+   },
+   "mfg": {
+    "in": null,
+    "out": null
+   },
+   "mach": {
+    "in": "CA_230M_MACH_IN",
+    "out": "CA_230M_MACH_OUT"
+   }
   },
-  "layouts": {
-    "ST3": {
-      "Purchaser State Taxpayer ID": "{tax_id}",
-      "Purchaser Name": "{company}",
-      "Purchaser Address": "{street}",
-      "Purchaser City": "{city}",
-      "Purchaser State Initials": "{state}",
-      "Purchaser Zip": "{zip}",
-      "Purchaser Type of Business": "{business_type}",
-      "I am engaged in the business of selling": "{sells}",
-      "Description of property to be purchased": "Corrugated boxes, packaging materials and shipping supplies",
-      "Purchaser Name 1": "{signer_name}",
-      "Purchaser Signature": "sig",
-      "Signer Title": "{signer_title}",
-      "Signer Date": "date"
-    },
-    "ST3NR": {
-      "Seller tax registration number": "{bc_nj_tax_id}",
-      "Purchaser name": "{company}",
-      "Purchaser business location": "{street}, {city}, {state} {zip}",
-      "Purchaser state(s) registration": "{home_state}",
-      "Purchaser out-of-state registration number": "{tax_id}",
-      "Purchaser business type": "{business_type}",
-      "Description of items sold/serviced/leased": "{sells}",
-      "Description of items purchased": "Corrugated boxes, packaging materials and shipping supplies",
-      "Purchaser name 1": "{signer_name}",
-      "Purchaser signature": "sig",
-      "Purchaser title": "{signer_title}",
-      "Date": "date",
-      "Address": "{street}, {city}, {state} {zip}"
-    },
-    "ST4": {
-      "{id_box}": "{tax_id}",
-      "Signer date": "date",
-      "Tangible personal property or services will be used for the following exempt purpose": "{purpose}",
-      "Purchaser name": "{company}",
-      "Purchaser address, city, state, zip": "{street}, {city}, {state} {zip}",
-      "Purchaser type of business": "{business_type}",
-      "Signer signature": "sig",
-      "Signer title": "{signer_title}"
-    }
+  "FL": {
+   "resale": {
+    "in": "UPLOAD",
+    "out": null
+   },
+   "pack": {
+    "in": "UPLOAD",
+    "out": null
+   },
+   "mfg": {
+    "in": null,
+    "out": null
+   },
+   "mach": {
+    "in": "FL_MACH_IN",
+    "out": null
+   }
+  },
+  "GA": {
+   "resale": {
+    "in": "GA_ST5_RESALE_IN",
+    "out": "GA_ST4_RESALE_OUT"
+   },
+   "mfg": {
+    "in": "GA_ST5M_MFG_IN",
+    "out": null
+   },
+   "pack": {
+    "in": "GA_ST5_PACK",
+    "out": "GA_ST5_PACK"
+   },
+   "mach": {
+    "in": "GA_ST5M_MACH_IN",
+    "out": null
+   }
+  },
+  "IL": {
+   "resale": {
+    "in": "IL_CRT61_RESALE",
+    "out": null
+   },
+   "pack": {
+    "in": "IL_CRT61_PACK",
+    "out": null
+   },
+   "mfg": {
+    "in": null,
+    "out": null
+   },
+   "mach": {
+    "in": "IL_ST587_MACH_IN",
+    "out": "IL_ST587_MACH_OUT"
+   }
+  },
+  "KY": {
+   "resale": {
+    "in": "KY_51A105_RESALE_IN",
+    "out": "KY_51A105_RESALE_OUT"
+   },
+   "pack": {
+    "in": "KY_51A105_PACK_IN",
+    "out": "KY_51A105_PACK_OUT"
+   },
+   "mfg": {
+    "in": null,
+    "out": null
+   },
+   "mach": {
+    "in": "KY_51A111_MACH_IN",
+    "out": null
+   }
+  },
+  "MA": {
+   "resale": {
+    "in": "MA_ST4_RESALE",
+    "out": null
+   },
+   "pack": {
+    "in": "MA_ST4_PACK",
+    "out": null
+   },
+   "mfg": {
+    "in": "MA_ST12_MFG",
+    "out": "MA_ST12_MFG"
+   },
+   "mach": {
+    "in": "MA_ST12_MACH",
+    "out": "MA_ST12_MACH"
+   },
+   "food": {
+    "in": "MA_ST12EC_FOOD",
+    "out": null
+   }
+  },
+  "MD": {
+   "resale": {
+    "in": "MD_RESALE",
+    "out": null
+   },
+   "pack": {
+    "in": "MD_RESALE_PACK",
+    "out": null
+   },
+   "mfg": {
+    "in": null,
+    "out": null
+   },
+   "mach": {
+    "in": null,
+    "out": null
+   }
+  },
+  "NV": {
+   "resale": {
+    "in": "NV_F005_RESALE_IN",
+    "out": "NV_F005_RESALE_OUT"
+   },
+   "pack": {
+    "in": "NV_F005_PACK_IN",
+    "out": "NV_F005_PACK_OUT"
+   },
+   "mfg": {
+    "in": null,
+    "out": null
+   },
+   "mach": {
+    "in": null,
+    "out": null
+   }
+  },
+  "NY": {
+   "resale": {
+    "in": "NY_ST120_RESALE_IN",
+    "out": "NY_ST120_RESALE_OUT"
+   },
+   "mfg": {
+    "in": "NY_ST120_RESALE_IN",
+    "out": "NY_ST120_MFG_OUT"
+   },
+   "pack": {
+    "in": "NY_ST121_PACK_IN",
+    "out": "NY_ST121_PACK_OUT"
+   },
+   "mach": {
+    "in": "NY_ST121_MACH_IN",
+    "out": null
+   },
+   "np": {
+    "in": "NY_ST1191_NP",
+    "out": "NY_ST1191_NP"
+   }
+  },
+  "OH": {
+   "resale": {
+    "in": "OH_STECB_RESALE",
+    "out": "OH_STECB_RESALE"
+   },
+   "mfg": {
+    "in": "OH_STECB_MFG",
+    "out": "OH_STECB_MFG"
+   },
+   "pack": {
+    "in": "OH_STECB_PACK",
+    "out": "OH_STECB_PACK"
+   },
+   "mach": {
+    "in": "OH_STECB_MACH",
+    "out": "OH_STECB_MACH"
+   }
+  },
+  "PA": {
+   "resale": {
+    "in": "PA_REV1220_RESALE_IN",
+    "out": "PA_REV1220_RESALE_OUT"
+   },
+   "mfg": {
+    "in": "PA_REV1220_RESALE_IN",
+    "out": "PA_REV1220_RESALE_OUT"
+   },
+   "pack": {
+    "in": "PA_REV1220_PACK_IN",
+    "out": "PA_REV1220_PACK_OUT"
+   },
+   "mach": {
+    "in": "PA_REV1220_MACH_IN",
+    "out": "PA_REV1220_MACH_OUT"
+   }
+  },
+  "TX": {
+   "resale": {
+    "in": "TX_01339_RESALE_IN",
+    "out": "TX_01339_RESALE_OUT"
+   },
+   "mfg": {
+    "in": "TX_01339B_MFG",
+    "out": "TX_01339B_MFG"
+   },
+   "mach": {
+    "in": "TX_01339B_MACH",
+    "out": "TX_01339B_MACH"
+   },
+   "pack": {
+    "in": "TX_01339B_PACK",
+    "out": "TX_01339B_PACK"
+   }
+  },
+  "WA": {
+   "resale": {
+    "in": "UPLOAD",
+    "out": null
+   },
+   "pack": {
+    "in": "UPLOAD",
+    "out": null
+   },
+   "mfg": {
+    "in": null,
+    "out": null
+   },
+   "mach": {
+    "in": "WA_270021_MACH_IN",
+    "out": null
+   }
   }
+ },
+ "forms": {
+  "NJ_ST3_RESALE": {
+   "pdf": "nj/NJ_ST-3_Resale_In-State.pdf",
+   "title": "NJ ST-3 Resale Certificate",
+   "fields": "ST3"
+  },
+  "NJ_ST3_MFG": {
+   "pdf": "nj/NJ_ST-3_Manufacturing_In-State.pdf",
+   "title": "NJ ST-3 Resale Certificate (component part)",
+   "fields": "ST3"
+  },
+  "NJ_ST3NR_RESALE": {
+   "pdf": "nj/NJ_ST3NR_Resale_Out-of-State.pdf",
+   "title": "NJ ST-3NR Resale Certificate",
+   "fields": "ST3NR"
+  },
+  "NJ_ST3NR_MFG": {
+   "pdf": "nj/NJ_ST3NR_Manufacturing_Out-of-State.pdf",
+   "title": "NJ ST-3NR Resale Certificate (component part)",
+   "fields": "ST3NR"
+  },
+  "NJ_ST4_PACK": {
+   "pdf": "nj/NJ_ST-4_Packaging.pdf",
+   "title": "NJ ST-4 Exempt Use Certificate (packaging)",
+   "fields": "ST4",
+   "purpose": "Packaging materials used to package our products for delivery to our customers (N.J.S.A. 54:32B-8.15)",
+   "id_box": "Purchaser state tax id"
+  },
+  "NJ_ST4_PACK_NR": {
+   "pdf": "nj/NJ_ST-4_Packaging.pdf",
+   "title": "NJ ST-4 Exempt Use Certificate (packaging)",
+   "fields": "ST4",
+   "purpose": "Packaging materials used to package our products for delivery to our customers (N.J.S.A. 54:32B-8.15). Eligible Nonregistered Purchaser.",
+   "id_box": "Out of state tax id number"
+  },
+  "NJ_ST4_MACH": {
+   "pdf": "nj/NJ_ST-4_Machinery+Packaging.pdf",
+   "title": "NJ ST-4 Exempt Use Certificate (machinery and packaging)",
+   "fields": "ST4",
+   "purpose": "Machinery and equipment used directly in manufacturing (N.J.S.A. 54:32B-8.13a) and packaging materials for our products (N.J.S.A. 54:32B-8.15)",
+   "id_box": "Purchaser state tax id"
+  },
+  "NJ_ST4_MACH_NR": {
+   "pdf": "nj/NJ_ST-4_Machinery+Packaging.pdf",
+   "title": "NJ ST-4 Exempt Use Certificate (machinery and packaging)",
+   "fields": "ST4",
+   "purpose": "Machinery and equipment used directly in manufacturing (N.J.S.A. 54:32B-8.13a) and packaging materials for our products (N.J.S.A. 54:32B-8.15). Eligible Nonregistered Purchaser.",
+   "id_box": "Out of state tax id number"
+  },
+  "CA_230_RESALE_IN": {
+   "pdf": "ca/CA_CDTFA-230_Resale.pdf",
+   "title": "California Resale Certificate",
+   "fields": "CA_CDTFA230",
+   "purpose": "Corrugated boxes, packaging materials and shipping supplies"
+  },
+  "CA_230_PACK_IN": {
+   "pdf": "ca/CA_CDTFA-230_Resale.pdf",
+   "title": "California Resale Certificate",
+   "fields": "CA_CDTFA230",
+   "purpose": "Packaging supplies: corrugated boxes and packaging materials that go out with the products we sell"
+  },
+  "CA_230M_MACH_IN": {
+   "pdf": "ca/CA_CDTFA-230-M_Machinery.pdf",
+   "title": "California Partial Exemption Certificate, Manufacturing",
+   "fields": "CA_CDTFA230M",
+   "purpose": "Blanket certificate for future purchases: packaging machinery and equipment"
+  },
+  "CA_230M_MACH_OUT": {
+   "pdf": "ca/CA_CDTFA-230-M_Machinery.pdf",
+   "title": "California Partial Exemption Certificate, Manufacturing",
+   "fields": "CA_CDTFA230M",
+   "purpose": "Blanket certificate for future purchases: packaging machinery and equipment"
+  },
+  "FL_MACH_IN": {
+   "pdf": "fl/FL_Machinery.pdf",
+   "title": "Florida Industrial Machinery and Equipment Certificate",
+   "fields": "FL_MACH"
+  },
+  "GA_ST5_RESALE_IN": {
+   "pdf": "ga/GA_ST-5_Resale_In-State.pdf",
+   "title": "Georgia Sales Tax Certificate of Exemption",
+   "fields": "GA_ST5",
+   "extra": [
+    {
+     "page": 1,
+     "rect": [
+      127,
+      201,
+      372,
+      215
+     ],
+     "rule": "{company}"
+    }
+   ]
+  },
+  "GA_ST5_PACK": {
+   "pdf": "ga/GA_ST-5_Packaging.pdf",
+   "title": "Georgia Sales Tax Certificate of Exemption",
+   "fields": "GA_ST5_PACK",
+   "extra": [
+    {
+     "page": 1,
+     "rect": [
+      127,
+      201,
+      372,
+      215
+     ],
+     "rule": "{company}"
+    }
+   ]
+  },
+  "GA_ST4_RESALE_OUT": {
+   "pdf": "ga/GA_ST-4_Out-of-State.pdf",
+   "title": "Georgia Out-of-State Purchaser's Certificate",
+   "fields": "GA_ST4",
+   "extra": [
+    {
+     "page": 1,
+     "rect": [
+      166,
+      160,
+      308,
+      174
+     ],
+     "rule": "{signer_name}"
+    },
+    {
+     "page": 1,
+     "rect": [
+      136,
+      214,
+      559,
+      227
+     ],
+     "rule": "{business_type}"
+    }
+   ]
+  },
+  "GA_ST5M_MFG_IN": {
+   "pdf": "ga/GA_ST-5M.pdf",
+   "title": "Georgia Manufacturer's Certificate of Exemption",
+   "fields": "GA_ST5M",
+   "box": "Materials for future processing, manufacture, or conversion into articles of TPP"
+  },
+  "GA_ST5M_MACH_IN": {
+   "pdf": "ga/GA_ST-5M.pdf",
+   "title": "Georgia Manufacturer's Certificate of Exemption",
+   "fields": "GA_ST5M",
+   "box": "M&E necessary and integral to the manufacture of TPP"
+  },
+  "GA_ST5M_PACK_IN": {
+   "pdf": "ga/GA_ST-5M.pdf",
+   "title": "Georgia Manufacturer's Certificate of Exemption",
+   "fields": "GA_ST5M",
+   "box": "Materials used for packaging TPP"
+  },
+  "IL_CRT61_RESALE": {
+   "pdf": "il/IL_CRT-61_Resale.pdf",
+   "title": "Illinois Certificate of Resale",
+   "fields": "IL_CRT61",
+   "purpose": "Corrugated boxes, packaging materials and shipping supplies"
+  },
+  "IL_CRT61_PACK": {
+   "pdf": "il/IL_CRT-61_Resale.pdf",
+   "title": "Illinois Certificate of Resale",
+   "fields": "IL_CRT61",
+   "purpose": "Packaging supplies (corrugated boxes, packaging materials and shipping supplies) that transfer to our customers with the goods we sell"
+  },
+  "IL_ST587_MACH_IN": {
+   "pdf": "il/IL_ST-587_Machinery.pdf",
+   "title": "Illinois Equipment Exemption Certificate",
+   "fields": "IL_ST587",
+   "id_box": "Purchaser state tax id"
+  },
+  "IL_ST587_MACH_OUT": {
+   "pdf": "il/IL_ST-587_Machinery.pdf",
+   "title": "Illinois Equipment Exemption Certificate",
+   "fields": "IL_ST587",
+   "id_box": "Purchaser federal employer identification number (FEIN)"
+  },
+  "KY_51A105_RESALE_IN": {
+   "pdf": "ky/KY_51A105_Resale.pdf",
+   "title": "Kentucky Resale Certificate",
+   "fields": "KY_51A105_IN",
+   "purpose": "Corrugated boxes, packaging materials and shipping supplies",
+   "extra": [
+    {
+     "page": 1,
+     "rect": [
+      121,
+      733,
+      356,
+      747
+     ],
+     "rule": "{company}"
+    },
+    {
+     "page": 1,
+     "rect": [
+      357,
+      733,
+      559,
+      747
+     ],
+     "rule": "{street}, {city}, {state} {zip}"
+    }
+   ]
+  },
+  "KY_51A105_RESALE_OUT": {
+   "pdf": "ky/KY_51A105_Resale.pdf",
+   "title": "Kentucky Resale Certificate",
+   "fields": "KY_51A105_OUT",
+   "purpose": "Corrugated boxes, packaging materials and shipping supplies",
+   "extra": [
+    {
+     "page": 1,
+     "rect": [
+      121,
+      733,
+      356,
+      747
+     ],
+     "rule": "{company}"
+    },
+    {
+     "page": 1,
+     "rect": [
+      357,
+      733,
+      559,
+      747
+     ],
+     "rule": "{street}, {city}, {state} {zip}"
+    },
+    {
+     "page": 1,
+     "rect": [
+      20,
+      368,
+      330,
+      410
+     ],
+     "rule": "Nonresident purchaser, not required to hold a Kentucky sales and use tax permit. Registered in {home_state}, number {tax_id}.",
+     "multiline": true
+    }
+   ]
+  },
+  "KY_51A105_PACK_IN": {
+   "pdf": "ky/KY_51A105_Resale.pdf",
+   "title": "Kentucky Resale Certificate",
+   "fields": "KY_51A105_IN",
+   "purpose": "Corrugated boxes, packaging materials and shipping supplies used to wrap and package the merchandise we sell",
+   "extra": [
+    {
+     "page": 1,
+     "rect": [
+      121,
+      733,
+      356,
+      747
+     ],
+     "rule": "{company}"
+    },
+    {
+     "page": 1,
+     "rect": [
+      357,
+      733,
+      559,
+      747
+     ],
+     "rule": "{street}, {city}, {state} {zip}"
+    }
+   ]
+  },
+  "KY_51A105_PACK_OUT": {
+   "pdf": "ky/KY_51A105_Resale.pdf",
+   "title": "Kentucky Resale Certificate",
+   "fields": "KY_51A105_OUT",
+   "purpose": "Corrugated boxes, packaging materials and shipping supplies used to wrap and package the merchandise we sell",
+   "extra": [
+    {
+     "page": 1,
+     "rect": [
+      121,
+      733,
+      356,
+      747
+     ],
+     "rule": "{company}"
+    },
+    {
+     "page": 1,
+     "rect": [
+      357,
+      733,
+      559,
+      747
+     ],
+     "rule": "{street}, {city}, {state} {zip}"
+    },
+    {
+     "page": 1,
+     "rect": [
+      20,
+      368,
+      330,
+      410
+     ],
+     "rule": "Nonresident purchaser, not required to hold a Kentucky sales and use tax permit. Registered in {home_state}, number {tax_id}.",
+     "multiline": true
+    }
+   ]
+  },
+  "KY_51A111_MACH_IN": {
+   "pdf": "ky/KY_51A111_Machinery.pdf",
+   "title": "Kentucky Machinery for New and Expanded Industry Certificate",
+   "fields": "KY_51A111"
+  },
+  "MA_ST4_RESALE": {
+   "pdf": "ma/MA_ST-4_Resale.pdf",
+   "title": "Massachusetts Sales Tax Resale Certificate",
+   "fields": "MA_ST4",
+   "purpose": "Corrugated boxes, packaging materials and shipping supplies"
+  },
+  "MA_ST4_PACK": {
+   "pdf": "ma/MA_ST-4_Resale.pdf",
+   "title": "Massachusetts Sales Tax Resale Certificate",
+   "fields": "MA_ST4",
+   "purpose": "Corrugated boxes, packaging materials and shipping supplies"
+  },
+  "MA_ST12_MFG": {
+   "pdf": "ma/MA_ST-12_Manufacturing.pdf",
+   "title": "Massachusetts Exempt Use Certificate",
+   "fields": "MA_ST12",
+   "purpose": "Corrugated boxes, packaging materials and shipping supplies"
+  },
+  "MA_ST12_MACH": {
+   "pdf": "ma/MA_ST-12_Machinery.pdf",
+   "title": "Massachusetts Exempt Use Certificate",
+   "fields": "MA_ST12",
+   "purpose": "Machinery and equipment"
+  },
+  "MA_ST12EC_FOOD": {
+   "pdf": "ma/MA_ST-12EC_Container.pdf",
+   "title": "Massachusetts Exempt Use Certificate, Eating Establishments",
+   "fields": "MA_ST12EC",
+   "purpose": "Containers used to carry food or drink off premises: cups, lids, wrappers and multi-cup holders"
+  },
+  "MD_RESALE": {
+   "pdf": "md/MD_Resale.pdf",
+   "title": "Maryland Resale Certificate",
+   "fields": "MD_RESALE"
+  },
+  "MD_RESALE_PACK": {
+   "pdf": "md/MD_Resale.pdf",
+   "title": "Maryland Resale Certificate",
+   "fields": "MD_RESALE"
+  },
+  "NV_F005_RESALE_IN": {
+   "pdf": "nv/NV_Resale_In-State.pdf",
+   "title": "Nevada Resale Certificate",
+   "fields": "NV_F005_IN",
+   "purpose": "Corrugated boxes, packaging materials and shipping supplies"
+  },
+  "NV_F005_PACK_IN": {
+   "pdf": "nv/NV_Resale_In-State.pdf",
+   "title": "Nevada Resale Certificate",
+   "fields": "NV_F005_IN",
+   "purpose": "Nonreturnable packaging: corrugated boxes and packaging materials sold with our products"
+  },
+  "NV_F005_RESALE_OUT": {
+   "pdf": "nv/NV_Resale_Out-of_State.pdf",
+   "title": "Nevada Resale Certificate",
+   "fields": "NV_F005_OUT",
+   "purpose": "Corrugated boxes, packaging materials and shipping supplies"
+  },
+  "NV_F005_PACK_OUT": {
+   "pdf": "nv/NV_Resale_Out-of_State.pdf",
+   "title": "Nevada Resale Certificate",
+   "fields": "NV_F005_OUT",
+   "purpose": "Nonreturnable packaging: corrugated boxes and packaging materials sold with our products"
+  },
+  "NY_ST120_RESALE_IN": {
+   "pdf": "ny/NY_ST-120_Resale_In_State.pdf",
+   "title": "New York Resale Certificate",
+   "fields": "NY_ST120_IN"
+  },
+  "NY_ST120_RESALE_OUT": {
+   "pdf": "ny/NY_ST-120_Resale_Out-of-State.pdf",
+   "title": "New York Resale Certificate",
+   "fields": "NY_ST120_OUT"
+  },
+  "NY_ST120_MFG_OUT": {
+   "pdf": "ny/NY_ST-120_Resale_Out-of-State.pdf",
+   "title": "New York Resale Certificate",
+   "fields": "NY_ST120_OUT_E"
+  },
+  "NY_ST121_PACK_IN": {
+   "pdf": "ny/NY_ST-121_Packaging.pdf",
+   "title": "New York Exempt Use Certificate",
+   "fields": "NY_ST121",
+   "id_box": "Purchaser state tax id9",
+   "id_box2": "-"
+  },
+  "NY_ST121_PACK_OUT": {
+   "pdf": "ny/NY_ST-121_Packaging.pdf",
+   "title": "New York Exempt Use Certificate",
+   "fields": "NY_ST121",
+   "id_box": "-",
+   "id_box2": "--"
+  },
+  "NY_ST121_MACH_IN": {
+   "pdf": "ny/NY_ST-121_Machinery.pdf",
+   "title": "New York Exempt Use Certificate",
+   "fields": "NY_ST121",
+   "id_box": "Purchaser state tax id",
+   "id_box2": "Purchaser state tax id9"
+  },
+  "NY_ST1191_NP": {
+   "pdf": "ny/NY_ST-119-1_Org.pdf",
+   "title": "New York Exempt Organization Exempt Purchase Certificate",
+   "fields": "NY_ST1191"
+  },
+  "OH_STECB_RESALE": {
+   "pdf": "oh/OH_STECB_Resale.pdf",
+   "title": "Ohio Sales and Use Tax Blanket Exemption Certificate",
+   "fields": "OH_STECB",
+   "extra": [
+    {
+     "page": 1,
+     "rect": [
+      251.0,
+      379.2,
+      576.9,
+      392.6
+     ],
+     "rule": "{street}",
+     "multiline": false
+    },
+    {
+     "page": 1,
+     "rect": [
+      250.9,
+      323.6,
+      417.8,
+      337.0
+     ],
+     "rule": "sig"
+    }
+   ]
+  },
+  "OH_STECB_MFG": {
+   "pdf": "oh/OH_STECB_Manufacturing.pdf",
+   "title": "Ohio Sales and Use Tax Blanket Exemption Certificate",
+   "fields": "OH_STECB",
+   "extra": [
+    {
+     "page": 1,
+     "rect": [
+      251.0,
+      379.2,
+      576.9,
+      392.6
+     ],
+     "rule": "{street}",
+     "multiline": false
+    },
+    {
+     "page": 1,
+     "rect": [
+      250.9,
+      323.6,
+      417.8,
+      337.0
+     ],
+     "rule": "sig"
+    }
+   ]
+  },
+  "OH_STECB_PACK": {
+   "pdf": "oh/OH_STECB_Packaging.pdf",
+   "title": "Ohio Sales and Use Tax Blanket Exemption Certificate",
+   "fields": "OH_STECB",
+   "extra": [
+    {
+     "page": 1,
+     "rect": [
+      251.0,
+      379.2,
+      576.9,
+      392.6
+     ],
+     "rule": "{street}",
+     "multiline": false
+    },
+    {
+     "page": 1,
+     "rect": [
+      250.9,
+      323.6,
+      417.8,
+      337.0
+     ],
+     "rule": "sig"
+    }
+   ]
+  },
+  "OH_STECB_MACH": {
+   "pdf": "oh/OH_STECB_Machinery.pdf",
+   "title": "Ohio Sales and Use Tax Blanket Exemption Certificate",
+   "fields": "OH_STECB",
+   "extra": [
+    {
+     "page": 1,
+     "rect": [
+      251.0,
+      379.2,
+      576.9,
+      392.6
+     ],
+     "rule": "{street}",
+     "multiline": false
+    },
+    {
+     "page": 1,
+     "rect": [
+      250.9,
+      323.6,
+      417.8,
+      337.0
+     ],
+     "rule": "sig"
+    }
+   ]
+  },
+  "PA_REV1220_RESALE_IN": {
+   "pdf": "pa/PA_REV-1220_Resale_In-State.pdf",
+   "title": "Pennsylvania Exemption Certificate",
+   "fields": "PA_REV1220_IN",
+   "id_box": "Purchaser Sales Tax License ID 1"
+  },
+  "PA_REV1220_RESALE_OUT": {
+   "pdf": "pa/PA_REV-1220_Resale_Out-of-State.pdf",
+   "title": "Pennsylvania Exemption Certificate",
+   "fields": "PA_REV1220_OUT_RESALE"
+  },
+  "PA_REV1220_PACK_IN": {
+   "pdf": "pa/PA_REV-1220_Packaging_In-State.pdf",
+   "title": "Pennsylvania Exemption Certificate",
+   "fields": "PA_REV1220_IN",
+   "id_box": "Purchaser Sales Tax License ID 2"
+  },
+  "PA_REV1220_PACK_OUT": {
+   "pdf": "pa/PA_REV-1220_Packaging_Out-of-State.pdf",
+   "title": "Pennsylvania Exemption Certificate",
+   "fields": "PA_REV1220_OUT_PACK"
+  },
+  "PA_REV1220_MACH_IN": {
+   "pdf": "pa/PA_REV-1220_Machinery.pdf",
+   "title": "Pennsylvania Exemption Certificate",
+   "fields": "PA_REV1220_MACH_IN"
+  },
+  "PA_REV1220_MACH_OUT": {
+   "pdf": "pa/PA_REV-1220_Machinery.pdf",
+   "title": "Pennsylvania Exemption Certificate",
+   "fields": "PA_REV1220_MACH_OUT"
+  },
+  "TX_01339_RESALE_IN": {
+   "pdf": "tx/TX_01-339_Front__Resale.pdf",
+   "title": "Texas Sales and Use Tax Resale Certificate",
+   "fields": "TX_01339_FRONT_IN"
+  },
+  "TX_01339_RESALE_OUT": {
+   "pdf": "tx/TX_01-339_Front__Resale.pdf",
+   "title": "Texas Sales and Use Tax Resale Certificate",
+   "fields": "TX_01339_FRONT_OUT"
+  },
+  "TX_01339B_MFG": {
+   "pdf": "tx/TX_01-339_Back__Manufacturing.pdf",
+   "title": "Texas Sales and Use Tax Exemption Certificate",
+   "fields": "TX_01339_BACK_MFG"
+  },
+  "TX_01339B_MACH": {
+   "pdf": "tx/TX_01-339_Back__Manufacturing.pdf",
+   "title": "Texas Sales and Use Tax Exemption Certificate",
+   "fields": "TX_01339_BACK_MACH"
+  },
+  "TX_01339B_PACK": {
+   "pdf": "tx/TX_01-339_Back__Manufacturing.pdf",
+   "title": "Texas Sales and Use Tax Exemption Certificate",
+   "fields": "TX_01339_BACK_PACK"
+  },
+  "WA_270021_MACH_IN": {
+   "pdf": "wa/WA_27-0021_Machinery.pdf",
+   "title": "Washington Buyers' Retail Sales Tax Exemption Certificate",
+   "fields": "WA_270021",
+   "extra": [
+    {
+     "page": 2,
+     "rect": [
+      20,
+      5,
+      40,
+      15
+     ],
+     "rule": " ",
+     "multiline": false
+    }
+   ],
+   "_note": "The page-2 extra draws an invisible space: fill.py's reportlab overlay has no page when nothing is drawn on a page, and merge_page then fails (IndexError). Remove once fill.py calls c.showPage() before c.save()."
+  }
+ },
+ "layouts": {
+  "ST3": {
+   "Purchaser State Taxpayer ID": "{tax_id}",
+   "Purchaser Name": "{company}",
+   "Purchaser Address": "{street}",
+   "Purchaser City": "{city}",
+   "Purchaser State Initials": "{state}",
+   "Purchaser Zip": "{zip}",
+   "Purchaser Type of Business": "{business_type}",
+   "I am engaged in the business of selling": "{sells}",
+   "Description of property to be purchased": "Corrugated boxes, packaging materials and shipping supplies",
+   "Purchaser Name 1": "{signer_name}",
+   "Purchaser Signature": "sig",
+   "Signer Title": "{signer_title}",
+   "Signer Date": "date"
+  },
+  "ST3NR": {
+   "Seller tax registration number": "{bc_nj_tax_id}",
+   "Purchaser name": "{company}",
+   "Purchaser business location": "{street}, {city}, {state} {zip}",
+   "Purchaser state(s) registration": "{home_state}",
+   "Purchaser out-of-state registration number": "{tax_id}",
+   "Purchaser business type": "{business_type}",
+   "Description of items sold/serviced/leased": "{sells}",
+   "Description of items purchased": "Corrugated boxes, packaging materials and shipping supplies",
+   "Purchaser name 1": "{signer_name}",
+   "Purchaser signature": "sig",
+   "Purchaser title": "{signer_title}",
+   "Date": "date",
+   "Address": "{street}, {city}, {state} {zip}"
+  },
+  "ST4": {
+   "{id_box}": "{tax_id}",
+   "Signer date": "date",
+   "Tangible personal property or services will be used for the following exempt purpose": "{purpose}",
+   "Purchaser name": "{company}",
+   "Purchaser address, city, state, zip": "{street}, {city}, {state} {zip}",
+   "Purchaser type of business": "{business_type}",
+   "Signer signature": "sig",
+   "Signer title": "{signer_title}"
+  },
+  "CA_CDTFA230": {
+   "Vendor permit number": "{tax_id}",
+   "Tangible personal property type": "{sells}",
+   "Description of property to be purchased": "{purpose}",
+   "Purchaser name": "{company}",
+   "Signer signature": "sig",
+   "Signer name": "{signer_name}",
+   "Signer title": "{signer_title}",
+   "Purchaser Full Address": "{street}, {city}, {state} {zip}",
+   "Purchaser phone": "{phone}",
+   "Signer date": "date"
+  },
+  "CA_CDTFA230M": {
+   "Description of property purchased": "{purpose}",
+   "Purchaser Name": "{company}",
+   "Signer Signature": "sig",
+   "Signer Name": "{signer_name}",
+   "Signer Title": "{signer_title}",
+   "Purchaser Full Address": "{street}, {city}, {state} {zip}",
+   "Purchaser Permit Number": "{tax_id}",
+   "Signer Phone": "{phone}",
+   "Signer Date": "date",
+   "Signer Email": "{signer_email}"
+  },
+  "FL_MACH": {
+   "Date of Purchase": "{start_date}",
+   "Signer Name": "{signer_name}, {company}",
+   "Signer Signature": "sig",
+   "Signer Title": "{signer_title}",
+   "Signer Date": "date"
+  },
+  "GA_ST5": {
+   "Purchaser Type of Business": "{business_type}",
+   "Purchaser full Address": "{street}, {city}, {state} {zip}",
+   "Signer Name": "{signer_name}",
+   "Signer Signature": "sig",
+   "Signer Title": "{signer_title}",
+   "Purchaser Phone Number": "{phone}",
+   "Purchaser Email": "{signer_email}",
+   "Certificate Date": "date",
+   "Purchaser State Tax ID": "{tax_id}"
+  },
+  "GA_ST5_PACK": {
+   "Purchaser Type of Business": "{business_type}",
+   "Purchaser full Address": "{street}, {city}, {state} {zip}",
+   "Signer Name": "{signer_name}",
+   "Signer Signature": "sig",
+   "Signer Title": "{signer_title}",
+   "Purchaser Phone Number": "{phone}",
+   "Purchaser Email": "{signer_email}",
+   "Certificate Date": "date"
+  },
+  "GA_ST4": {
+   "The purchased or leased TPP is for resale": "check",
+   "Purchaser name": "{company}",
+   "Purchaser Tax ID Number": "{tax_id}",
+   "Tax ID State/Country of Issue": "{home_state}",
+   "Purchaser address": "{street}, {city}, {state} {zip}",
+   "Signer signature": "sig",
+   "Signer title": "{signer_title}",
+   "Purchaser telephone": "{phone}",
+   "Purchaser email": "{signer_email}",
+   "Signer date": "date"
+  },
+  "GA_ST5M": {
+   "{box}": "check",
+   "Purchaser name": "{company}",
+   "Purchaser state tax id": "{tax_id}",
+   "Purchaser address": "{street}",
+   "Purchaser city": "{city}",
+   "Purchaser state initials": "{state}",
+   "Purchaser zip": "{zip}",
+   "Purchaser telephone": "{phone}",
+   "Signer name": "{signer_name}",
+   "Signer signature": "sig",
+   "Signer title": "{signer_title}",
+   "Signer date": "date"
+  },
+  "IL_CRT61": {
+   "Purchaser name": "{company}",
+   "Purchaser address": "{street}",
+   "Purchaser city": "{city}",
+   "Purchaser state initials": "{state}",
+   "Purchaser zip": "{zip}",
+   "Account ID number/resale number": "{tax_id}",
+   "Description of property": "{purpose}",
+   "I am the identified purchaser, and I certify that all of the purchases are for resale": "check",
+   "Signer signature": "sig",
+   "Signer email address": "{signer_email}",
+   "Signer name": "{signer_name}",
+   "Signer phone": "{phone}",
+   "Signer date": "date"
+  },
+  "IL_ST587": {
+   "Purchaser name": "{company}",
+   "Purchaser telephone": "{phone}",
+   "Purchaser address": "{street}",
+   "Purchase date": "{start_date}",
+   "Purchaser city": "{city}",
+   "Purchaser state abbreviation": "{state}",
+   "Purchaser zip": "{zip}",
+   "{id_box}": "{tax_id}",
+   "Description of property to be purchased": "Manufacturing machinery and equipment",
+   "Manufacturing/assembly of TPP for wholesale/retail/lease": "check",
+   "Signer signature": "sig",
+   "Signer date": "date"
+  },
+  "KY_51A111": {
+   "Plant Name (if any)": "{company}",
+   "Plant Full Address": "{street}, {city}, {state} {zip}",
+   "Purchaser Name": "{company}",
+   "Purchaser State Tax ID": "{tax_id}",
+   "Signer Signature": "sig",
+   "Signer Title": "{signer_title}",
+   "Signer Date": "date",
+   "Purchaser Full Address": "{street}, {city}, {state} {zip}"
+  },
+  "KY_51A105_IN": {
+   "Purchaser Type of Business": "{sells}",
+   "Description of Product to be purchased": "{purpose}",
+   "Signer Signature": "sig",
+   "Signer Title": "{signer_title}",
+   "Signer Date": "date",
+   "Purchaser State Tax ID": "{tax_id}"
+  },
+  "KY_51A105_OUT": {
+   "Purchaser Type of Business": "{sells}",
+   "Description of Product to be purchased": "{purpose}",
+   "Signer Signature": "sig",
+   "Signer Title": "{signer_title}",
+   "Signer Date": "date",
+   "Purchaser State Tax ID": "Nonresident"
+  },
+  "MA_ST4": {
+   "Purchaser name": "{company}",
+   "Account ID or Federal ID number": "{tax_id}",
+   "Purchaser address": "{street}",
+   "Purchaser city": "{city}",
+   "Purchaser state initials": "{state}",
+   "Purchaser zip": "{zip}",
+   "Type of business in which purchaser is engaged": "{business_type}",
+   "Description of property to be purchased": "{purpose}",
+   "Signer signature": "sig",
+   "Signer title": "{signer_title}",
+   "signer date": "date"
+  },
+  "MA_ST12": {
+   "Description of property to be purchased": "{purpose}",
+   "Signer signature": "sig",
+   "Signer title": "{signer_title}",
+   "Purchaser name": "{company}",
+   "Purchaser address": "{street}",
+   "Purchaser city": "{city}",
+   "Purchaser state initials": "{state}",
+   "Purchaser zip": "{zip}",
+   "Signer date": "date",
+   "Purchaser federal employer identification number (FEIN)": "{tax_id}"
+  },
+  "MA_ST12EC": {
+   "Description of property": "{purpose}",
+   "Signer Signature": "sig",
+   "Signer Title": "{signer_title}",
+   "Purchaser Name": "{company}",
+   "Purchaser FEIN": "{tax_id}",
+   "Purchaser Address": "{street}",
+   "Purchaser City": "{city}",
+   "Purchaser State": "{state}",
+   "Purchaser ZIP": "{zip}",
+   "Signer Date": "date"
+  },
+  "MD_RESALE": {
+   "Purchaser name": "{company}",
+   "Purchaser address, city, state, zip": "{street}, {city}, {state} {zip}",
+   "Signer signature": "sig",
+   "Purchaser state tax id": "{tax_id}",
+   "signer date": "date"
+  },
+  "NV_F005_IN": {
+   "Purchaser permit number": "{tax_id}",
+   "Purchaser Type of Business": "{sells}",
+   "Description of the property to be purchased": "{purpose}",
+   "Signer Date": "date",
+   "Place of Signature": "{city}, {state}",
+   "Purchaser Name": "{company}",
+   "Purchaser Full Address": "{street}, {city}, {state} {zip}",
+   "Signer Signature": "sig"
+  },
+  "NV_F005_OUT": {
+   "Purchaser Type of Business": "{sells}",
+   "Description of the property to be purchased": "{purpose}",
+   "Signer Date": "date",
+   "Place of Signature": "{city}, {state}",
+   "Purchaser Name": "{company}",
+   "Purchaser Full Address": "{street}, {city}, {state} {zip}",
+   "Signer Signature": "sig"
+  },
+  "NY_ST120_IN": {
+   "Purchaser name": "{company}",
+   "Purchaser address": "{street}",
+   "Purchaser city": "{city}",
+   "Purchaser state initials": "{state}",
+   "Purchaser zip": "{zip}",
+   "Signer name": "{signer_name}",
+   "Signer title": "{signer_title}",
+   "Signer signature": "sig",
+   "Signer date": "date",
+   "Purchaser type of business": "{business_type}",
+   "I am engaged in the business of selling": "{sells}",
+   "Purchaser state tax id": "{tax_id}"
+  },
+  "NY_ST120_OUT": {
+   "Purchaser name": "{company}",
+   "Purchaser address": "{street}",
+   "Purchaser city": "{city}",
+   "Purchaser state initials": "{state}",
+   "Purchaser zip": "{zip}",
+   "Signer name": "{signer_name}",
+   "Signer title": "{signer_title}",
+   "Signer signature": "sig",
+   "Signer date": "date",
+   "Purchaser type of business": "{business_type}",
+   "I am engaged in the business of selling": "{sells}",
+   "Nonresident purchaser state name": "{home_state}",
+   "Nonresident purchaser state permit number": "{tax_id}"
+  },
+  "NY_ST120_OUT_E": {
+   "Purchaser name": "{company}",
+   "Purchaser address": "{street}",
+   "Purchaser city": "{city}",
+   "Purchaser state initials": "{state}",
+   "Purchaser zip": "{zip}",
+   "Signer name": "{signer_name}",
+   "Signer title": "{signer_title}",
+   "Signer signature": "sig",
+   "Signer date": "date",
+   "Purchaser type of business": "{business_type}",
+   "I am engaged in the business of selling": "{sells}",
+   "Nonresident purchaser state name": "{home_state}",
+   "Nonresident purchaser state permit number": "{tax_id}",
+   "Property for Resale Out of State": "check"
+  },
+  "NY_ST121": {
+   "Purchaser name": "{company}",
+   "Purchaser address": "{street}",
+   "Purchaser city": "{city}",
+   "Purchaser state initials": "{state}",
+   "Purchaser zip": "{zip}",
+   "Signer name": "{signer_name}",
+   "Signer title": "{signer_title}",
+   "Signer signature": "sig",
+   "Signer date": "date",
+   "{id_box}": "{tax_id}",
+   "{id_box2}": "{tax_id}"
+  },
+  "NY_ST1191": {
+   "Purchaser name": "{company}",
+   "Purchaser address": "{street}",
+   "Purchaser city": "{city}",
+   "Purchaser state initials": "{state}",
+   "Purchaser zip": "{zip}",
+   "Signer name": "{signer_name}",
+   "Signer title": "{signer_title}",
+   "Signer signature": "sig",
+   "Purchaser state tax id": "{tax_id}",
+   "signer date": "date"
+  },
+  "OH_STECB": {
+   "Purchaser Name": "{company}",
+   "Purchaser Type of Business": "{business_type}",
+   "Purchaser City": "{city}",
+   "Purchaser State Initials": "{state}",
+   "Purchaser Zip": "{zip}",
+   "Signer Title": "{signer_title}",
+   "Signer Date": "date",
+   "Purchaser State Tax ID": "{tax_id}"
+  },
+  "PA_REV1220_IN": {
+   "Purchaser Name 1": "{company}",
+   "Purchaser Signature 1": "sig",
+   "Purchaser Date 1": "date",
+   "Purchaser Address": "{street}",
+   "Purchaser City": "{city}",
+   "Purchaser State": "{state}",
+   "Purchaser ZIP": "{zip}",
+   "{id_box}": "{tax_id}",
+   "Purchaser EIN": "{fein}"
+  },
+  "PA_REV1220_OUT_RESALE": {
+   "Purchaser Name 1": "{company}",
+   "Purchaser Signature 1": "sig",
+   "Purchaser Date 1": "date",
+   "Purchaser Address": "{street}",
+   "Purchaser City": "{city}",
+   "Purchaser State": "{state}",
+   "Purchaser ZIP": "{zip}",
+   "Purchaser EIN": "{fein}",
+   "Purchaser Other Description": "No place of business, employees or inventory in PA; not required to hold a PA license. Home state: {home_state}; Resale/sales tax #: {tax_id}"
+  },
+  "PA_REV1220_OUT_PACK": {
+   "Purchaser Name 1": "{company}",
+   "Purchaser Signature 1": "sig",
+   "Purchaser Date 1": "date",
+   "Purchaser Address": "{street}",
+   "Purchaser City": "{city}",
+   "Purchaser State": "{state}",
+   "Purchaser ZIP": "{zip}",
+   "Purchaser EIN": "{fein}",
+   "Purchaser Other Description": "No place of business, employees or inventory in PA; not required to hold a PA license. Home state: {home_state}; Sales tax #: {tax_id}"
+  },
+  "PA_REV1220_MACH_IN": {
+   "Purchaser Name 1": "{company}",
+   "Purchaser Signature 1": "sig",
+   "Purchaser Date 1": "date",
+   "Purchaser Address": "{street}",
+   "Purchaser City": "{city}",
+   "Purchaser State": "{state}",
+   "Purchaser ZIP": "{zip}",
+   "Purchaser EIN": "{fein}"
+  },
+  "PA_REV1220_MACH_OUT": {
+   "Purchaser Name 1": "{company}",
+   "Purchaser Signature 1": "sig",
+   "Purchaser Date 1": "date",
+   "Purchaser Address": "{street}",
+   "Purchaser City": "{city}",
+   "Purchaser State": "{state}",
+   "Purchaser ZIP": "{zip}",
+   "Purchaser EIN": "{tax_id}"
+  },
+  "TX_01339_FRONT_IN": {
+   "Purchaser Name": "{company}",
+   "Purchaser Telephone": "{phone}",
+   "Purchaser Address": "{street}",
+   "Purchaser City, State, ZIP": "{city}, {state} {zip}",
+   "Description of Property to be Purchased": "Corrugated boxes, packaging materials and shipping supplies",
+   "I am engaged in the business of selling": "{business_type} selling {sells}",
+   "Signer Signature": "sig",
+   "Signer Title": "{signer_title}",
+   "Signer Date": "date",
+   "Purchaser State Tax ID": "{tax_id}"
+  },
+  "TX_01339_FRONT_OUT": {
+   "Purchaser Name": "{company}",
+   "Purchaser Telephone": "{phone}",
+   "Purchaser Address": "{street}",
+   "Purchaser City, State, ZIP": "{city}, {state} {zip}",
+   "Description of Property to be Purchased": "Corrugated boxes, packaging materials and shipping supplies",
+   "I am engaged in the business of selling": "{business_type} selling {sells}",
+   "Signer Signature": "sig",
+   "Signer Title": "{signer_title}",
+   "Signer Date": "date",
+   "Purchaser Foreign State Tax ID": "{tax_id} ({home_state})"
+  },
+  "TX_01339_BACK_MFG": {
+   "Purchaser Name1": "{company}",
+   "Purchaser Address1": "{street}",
+   "Purchaser Telephone1": "{phone}",
+   "Purchaser City, Address, ZIP1": "{city}, {state} {zip}",
+   "Signer Signature1": "sig",
+   "Signer Title1": "{signer_title}",
+   "Signer Date1": "date",
+   "Description of Property to be Purchased1": "Materials and components that become part of the products we manufacture for sale",
+   "Reason for Exemption": "Manufacturer - used directly in manufacturing (Tax Code Sec. 151.318)."
+  },
+  "TX_01339_BACK_MACH": {
+   "Purchaser Name1": "{company}",
+   "Purchaser Address1": "{street}",
+   "Purchaser Telephone1": "{phone}",
+   "Purchaser City, Address, ZIP1": "{city}, {state} {zip}",
+   "Signer Signature1": "sig",
+   "Signer Title1": "{signer_title}",
+   "Signer Date1": "date",
+   "Description of Property to be Purchased1": "Machinery and equipment used directly in manufacturing the products we sell",
+   "Reason for Exemption": "Manufacturer - used directly in manufacturing (Tax Code Sec. 151.318)."
+  },
+  "TX_01339_BACK_PACK": {
+   "Purchaser Name1": "{company}",
+   "Purchaser Address1": "{street}",
+   "Purchaser Telephone1": "{phone}",
+   "Purchaser City, Address, ZIP1": "{city}, {state} {zip}",
+   "Signer Signature1": "sig",
+   "Signer Title1": "{signer_title}",
+   "Signer Date1": "date",
+   "Description of Property to be Purchased1": "Corrugated boxes, packaging materials and shipping supplies used to package our manufactured products as they are sold",
+   "Reason for Exemption": "Manufacturer - packaging its products as sold (34 TAC Rule 3.314)."
+  },
+  "WA_270021": {
+   "Text Field 10": "{tax_id}",
+   "Text Field 11": "{company}",
+   "Text Field 12": "{street}",
+   "Text Field 22": "{city}",
+   "Text Field 23": "{state}",
+   "Text Field 24": "{zip}",
+   "Text Field 25": "{signer_name}",
+   "Signature Field 1": "sig",
+   "Text Field 26": "{signer_title}",
+   "Text Field 27": "date"
+  }
+ }
 }

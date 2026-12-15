@@ -614,12 +614,13 @@ if (location.protocol.startsWith("http") && !location.hostname.endsWith("claude.
       <div id="acctPv" class="hidden"><div class="sheet">${sheet.map(([k,v]) => `<div style="display:flex;gap:12px;padding:4px 0"><span style="min-width:150px;color:#6b7279">${esc(k)}</span><b style="font-weight:500">${esc(v)}</b></div>`).join("")}</div></div>`);
     $("acctBtn").onclick = () => { const open = $("acctPv").classList.toggle("hidden"); $("acctBtn").textContent = open ? "Show details" : "Hide details"; $("acctBtn").setAttribute("aria-expanded", String(!open)); };
     forms.forEach((f,i) => { if (f.k === "copy" && $("up"+i)) $("up"+i).closest(".file").innerHTML = `<p class="hint">Please email a copy of your ${esc(f.title)} to your salesperson. ${esc(NAME[f.st])} takes your own certificate instead of a signed form.</p>`; });
-    const extra = [];
-    forms.forEach((f,i) => {
-      if (f.k !== "sign" || f.st !== "NJ" || !String(f.form).startsWith("ST-3")) return;
-      extra.push(`<div style="margin-bottom:14px"><label for="sell${i}">What do you sell?</label><input id="sell${i}" placeholder="For example: candles and gift sets"><p class="hint">The New Jersey form asks what your business mainly sells.</p></div>`);
-      if (f.form === "ST-3NR") extra.push(`<div style="margin-bottom:14px"><label for="home${i}">State where you're registered for sales tax</label><input id="home${i}" placeholder="For example: New York"></div>`);
-    });
+    const extra = [], signs = forms.filter(f => f.k === "sign");
+    if (signs.length) {
+      extra.push(`<div style="margin-bottom:14px"><label for="feinA">Federal EIN</label><input id="feinA" placeholder="NN-NNNNNNN"><p class="hint">Your federal employer ID number. The tax forms ask for it.</p></div>`);
+      extra.push(`<div style="margin-bottom:14px"><label for="sellA">What do you sell?</label><input id="sellA" placeholder="For example: candles and gift sets"><p class="hint">The tax forms ask what your business mainly sells.</p></div>`);
+      if (signs.some(f => (f.reg || radio("reg_"+f.st) || "in") !== "in"))
+        extra.push(`<div style="margin-bottom:14px"><label for="homeA">State where you're registered for sales tax</label><input id="homeA" placeholder="For example: New York"></div>`);
+    }
     $("fields").insertAdjacentHTML("beforeend", extra.join(""));
   };
 
@@ -637,21 +638,23 @@ if (location.protocol.startsWith("http") && !location.hostname.endsWith("claude.
     forms.forEach((f,i) => {
       if (f.id?.req && !$("id"+i)?.value.trim()) miss.push(f.id.label);
       if (f.start && !$("sd"+i)?.value) miss.push("the start date");
-      if ($("sell"+i) && !$("sell"+i).value.trim()) miss.push("what you sell");
-      if ($("home"+i) && !$("home"+i).value.trim()) miss.push("the state where you're registered");
     });
+    if ($("feinA") && !/^\d{2}-?\d{7}$/.test($("feinA").value.trim())) miss.push("your federal EIN (9 digits)");
+    if ($("sellA") && !$("sellA").value.trim()) miss.push("what you sell");
+    if ($("homeA") && !$("homeA").value.trim()) miss.push("the state where you're registered");
     if (!val("cn")) miss.push("your printed name");
     if (!val("ct")) miss.push("your title");
     $("e4").textContent = miss.length ? "Please add " + miss.join(", ") + "." : "";
     if (miss.length) return;
 
     const taxIds = {}, registered = {};
-    let sells = "", home = "";
+    const sells = $("sellA")?.value.trim() || "", home = $("homeA")?.value.trim() || "";
+    let fein = ($("feinA")?.value.trim() || "").replace(/^(\d{2})-?(\d{7})$/, "$1-$2"), startDate = "";
     forms.forEach((f,i) => {
       taxIds[f.st] = $("id"+i)?.value.trim() || "";
       registered[f.st] = (f.reg || radio("reg_"+f.st) || "in") === "in";
-      sells = sells || $("sell"+i)?.value.trim() || "";
-      home = home || $("home"+i)?.value.trim() || "";
+      const sd = $("sd"+i)?.value;
+      if (sd && !startDate) { const [y,m,d] = sd.split("-"); startDate = `${m}/${d}/${y}`; }
     });
     const taxable = isTaxable();
     const summary = plan.filter(p => !["sign","copy"].includes(p.k)).map(p => {
@@ -671,7 +674,7 @@ if (location.protocol.startsWith("http") && !location.hostname.endsWith("claude.
       delivery_mon_thu: val("dh1"), delivery_fri: val("dh2"), lift_gate: radio("lg"),
       taxable, use: taxable ? "" : radio("use"), sign_states: forms.filter(f => f.k === "sign").map(f => f.st),
       registered, tax_ids: taxIds, business_type: BT[val("bt")] || "", tax_summary: summary,
-      sells, home_state: home, signer_name: val("cn"), signer_title: val("ct"),
+      sells, home_state: home, fein, start_date: startDate, signer_name: val("cn"), signer_title: val("ct"),
     };
     const btn = $("submit"); btn.disabled = true; btn.textContent = "Preparing your form…";
     try {
