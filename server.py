@@ -87,7 +87,12 @@ def start(answers):
         pdf, fields = fill(key, data)
         files.append((f"files[{i + 1}]", (f"{key}.pdf", pdf)))
         per_doc.append(fields)
-    signer = (answers.get("signer_email") or "").strip() or rep  # fax-only customers: the rep signs off the copy
+    signer = (answers.get("signer_email") or "").strip()
+    if not signer or signer.lower() == rep:
+        # fax-only customers, or the salesperson's own email typed in: Dropbox Sign won't CC its own signer,
+        # so sign under a tagged copy of the rep's address and keep the rep on CC for the signed copy
+        local, dom = rep.split("@", 1)
+        signer = f"{local}+customer@{dom}"
     form = [
         ("client_id", CLIENT_ID),
         ("test_mode", "1" if TEST_MODE else "0"),
@@ -101,11 +106,9 @@ def start(answers):
         ("signing_options[upload]", "0"), ("signing_options[phone]", "0"),
         ("signing_options[default_type]", "draw"),
     ]
-    if signer.lower() != rep:
-        form.append(("cc_email_addresses[0]", rep))
+    form.append(("cc_email_addresses[0]", rep))  # the salesperson always gets the signed copy
     sr = _call("POST", "/signature_request/create_embedded", form, files)["signature_request"]
-    print(f"started request {sr['signature_request_id']} signer_is_rep={signer.lower() == rep} "
-          f"rep_on_cc={signer.lower() != rep}", flush=True)
+    print(f"started request {sr['signature_request_id']} signer_tagged={'+customer@' in signer} rep_on_cc=True", flush=True)
     sig_id = sr["signatures"][0]["signature_id"]
     url = _call("GET", f"/embedded/sign_url/{sig_id}")["embedded"]["sign_url"]
     return 200, {"sign_url": url, "client_id": CLIENT_ID, "forms": titles, "pending": pending,
