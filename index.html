@@ -545,7 +545,7 @@ $("rulesOut").innerHTML = Object.entries(RULES).map(([s,st]) => `<h2 style="marg
   </tbody></table>`).join("") + `<h2 style="margin:22px 0 4px">Every other state</h2><p class="hint">Delaware, New Hampshire and Oregon have no sales tax. Elsewhere B&amp;C doesn't collect yet. No form either way.</p>`;
 /* ---- live mode: added when the page is served by the B&C tax form service ---- */
 if (location.protocol.startsWith("http") && !location.hostname.endsWith("claude.ai") && !location.hostname.endsWith("claudeusercontent.com")) {
-  document.querySelector(".demo").remove();
+  document.querySelector(".demo").style.display = "none";
   const q = new URLSearchParams(location.search);
   const LINK = location.origin + "/?rep=";
   rep = (q.get("rep") || "").trim();
