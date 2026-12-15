@@ -136,8 +136,38 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
         elif path == "/health":
             self._send(200, {"ok": True, "test_mode": TEST_MODE, "email_ready": sign_local.email_ready()})
+        elif path == "/api/test-email" and TEST_MODE:
+            self._send(*self._test_email())
         else:
             self._send(404, {"error": "not found"})
+
+    TEST_SENDS = []
+
+    def _test_email(self):
+        """Test mode only: send one short email with a sample PDF to a B&C rep, to check the Microsoft 365 setup."""
+        rep = (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("rep") or [""])[0].strip().lower()
+        if not rep.endswith("@" + REP_DOMAIN) or rep.count("@") != 1:
+            return 400, {"error": "bad_rep"}
+        if not sign_local.email_ready():
+            return 503, {"error": "email_not_ready"}
+        now = datetime.datetime.now().timestamp()
+        Handler.TEST_SENDS = [t for t in Handler.TEST_SENDS if now - t < 3600]
+        if len(Handler.TEST_SENDS) >= 3:
+            return 429, {"error": "too_many"}
+        Handler.TEST_SENDS.append(now)
+        from reportlab.pdfgen import canvas
+        buf = io.BytesIO(); c = canvas.Canvas(buf)
+        c.drawString(72, 720, "TEST - B&C new account signing link email check. Nothing to sign.")
+        c.save()
+        try:
+            sign_local.send_mail([rep], [], "TEST - B&C new account link email check",
+                                 "This is a test from the new account signing link. It checks that emails go out "
+                                 "from B&C's Microsoft 365. Nothing needs to be done.", "email-check.pdf", buf.getvalue())
+            print(f"test email sent to rep", flush=True)
+            return 200, {"ok": True, "sent": True}
+        except Exception as e:
+            print(f"test email failed: {e}", flush=True)
+            return 502, {"error": "email_failed", "detail": str(e)[:300]}
 
     def do_POST(self):
         if urllib.parse.urlsplit(self.path).path != "/api/sign":
