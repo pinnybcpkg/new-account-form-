@@ -595,18 +595,18 @@ if (location.protocol.startsWith("http") && !location.hostname.endsWith("claude.
   };
   $("openCust").onclick = () => { location.href = $("linkText").textContent; };
 
-  /* HelloSign does the signing, so the page's own signature pad is hidden */
+  /* the customer signs on the page; the server stamps the signature onto the forms */
   const oldBuild = build;
   build = function(){
     oldBuild();
     /* every customer signs: the account details sheet always goes first, then any tax forms */
     $("formArea").classList.remove("hidden");
     $("padWrap").classList.remove("hidden");
-    $("sig").parentElement.classList.add("hidden"); /* HelloSign takes the signature; keep printed name and title */
+    if (!$("consentA")) $("sig").parentElement.insertAdjacentHTML("beforeend", `<label class="opt" style="margin-top:12px;display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="consentA" style="margin-top:3px"><span>I agree to sign these documents electronically. My drawn signature placed on them has the same effect as my handwritten signature.</span></label>`);
     $("flag").textContent = "SIGN HERE";
     $("s4h").textContent = "Review and sign";
     if (!forms.some(f => f.k === "sign")) $("s4lead").textContent = "Look over your account details, then sign to confirm them.";
-    $("submit").textContent = "Continue to sign";
+    $("submit").textContent = "Sign and finish";
     const sheet = [["Company", val("co")], ["Billing address", `${val("ba")}, ${val("bci")}, ${val("bs")} ${val("bz")}`],
       ["Ship to", `${val("sa")}, ${val("sc")}, ${val("ss")} ${val("sz")}`], ["Phone", val("cp")], ["Email", val("ce") || "None"], ["Pays by credit card", radio("cc")],
       ...(val("cf") ? [["Fax", val("cf")]] : []), ["Delivery, Mon to Thu", val("dh1")], ["Delivery, Friday", val("dh2")], ["Lift gate", radio("lg")]];
@@ -624,14 +624,17 @@ if (location.protocol.startsWith("http") && !location.hostname.endsWith("claude.
     $("fields").insertAdjacentHTML("beforeend", extra.join(""));
   };
 
-  let hsClient = null;
-  const loadHS = () => new Promise((ok, bad) => {
-    if (window.HelloSign) return ok();
-    const s = document.createElement("script");
-    s.src = "https://cdn.hellosign.com/public/js/embedded/v2.11.1/embedded.production.min.js";
-    s.onload = ok; s.onerror = () => bad(new Error("Couldn't load the signing window"));
-    document.head.appendChild(s);
-  });
+  /* crop the drawn signature to its ink, so it fills the signature box on the forms */
+  const cropSig = () => {
+    const w = cv.width, h = cv.height, d = cx.getImageData(0, 0, w, h).data;
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) return "";
+    const pad = 6, o = document.createElement("canvas");
+    o.width = x1 - x0 + 1 + pad * 2; o.height = y1 - y0 + 1 + pad * 2;
+    o.getContext("2d").drawImage(cv, x0, y0, x1 - x0 + 1, y1 - y0 + 1, pad, pad, x1 - x0 + 1, y1 - y0 + 1);
+    return o.toDataURL("image/png");
+  };
 
   $("submit").onclick = async () => {
     const miss = [];
@@ -644,6 +647,8 @@ if (location.protocol.startsWith("http") && !location.hostname.endsWith("claude.
     if ($("homeA") && !$("homeA").value.trim()) miss.push("the state where you're registered");
     if (!val("cn")) miss.push("your printed name");
     if (!val("ct")) miss.push("your title");
+    if (!drew) miss.push("your signature");
+    if (!$("consentA")?.checked) miss.push("your agreement to sign electronically");
     $("e4").textContent = miss.length ? "Please add " + miss.join(", ") + "." : "";
     if (miss.length) return;
 
@@ -675,21 +680,22 @@ if (location.protocol.startsWith("http") && !location.hostname.endsWith("claude.
       taxable, use: taxable ? "" : radio("use"), sign_states: forms.filter(f => f.k === "sign").map(f => f.st),
       registered, tax_ids: taxIds, business_type: BT[val("bt")] || "", tax_summary: summary,
       sells, home_state: home, fein, start_date: startDate, signer_name: val("cn"), signer_title: val("ct"),
+      signature_png: cropSig(), consent: true,
     };
-    const btn = $("submit"); btn.disabled = true; btn.textContent = "Preparing your form…";
+    const btn = $("submit"); btn.disabled = true; btn.textContent = "Signing…";
     try {
-      const r = await fetch("/api/start", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)});
+      const r = await fetch("/api/sign", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)});
       const out = await r.json();
-      if (!r.ok) throw new Error(out.error === "no_form_yet" ? "This state's form isn't online yet. Your salesperson will send it to you." : out.error === "not_configured" ? "Online signing isn't switched on yet. Please check back soon, or ask your salesperson for the form." : "Something went wrong preparing your form.");
-      if (out.upload || !out.sign_url) return finish();
-      await loadHS();
-      hsClient = hsClient || new window.HelloSign({clientId: out.client_id});
-      hsClient.once("sign", () => finish());
-      hsClient.open(out.sign_url, {testMode: !!out.test_mode, skipDomainVerification: !!out.test_mode, allowCancel: true});
+      if (!r.ok) throw new Error(out.error === "too_many" ? "Too many tries from this connection. Please wait a bit and try again." : out.error === "missing" ? "Please fill in everything marked above, then try again." : "Something went wrong signing your form. Please try again.");
+      finish();
+      if (out.pdf_b64) {  /* test mode: let the tester check the signed packet */
+        const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(out.pdf_b64), c => c.charCodeAt(0))], {type: "application/pdf"}));
+        $("doneP").insertAdjacentHTML("afterend", `<p class="hint" style="margin-top:12px">Test mode: <a href="${url}" download="${esc(out.filename)}">download the signed copy</a>${out.emailed ? ". A copy was also emailed to the salesperson." : ". Email isn't set up yet, so nothing was emailed."}</p>`);
+      }
     } catch (err) {
       $("e4").textContent = err.message;
     } finally {
-      btn.disabled = false; btn.textContent = "Continue to sign";
+      btn.disabled = false; btn.textContent = "Sign and finish";
     }
   };
 }
