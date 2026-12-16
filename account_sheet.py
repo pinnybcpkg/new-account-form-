@@ -44,7 +44,7 @@ def _addr(street, city, state, zipc):
     return ", ".join(x for x in [street, city, tail] if x)
 
 
-def build(d, forms_attached, pending_states, tax_lines, today):
+def build(d, forms_attached, pending_states, tax_lines, today, signed=True):
     buf = io.BytesIO()
     c = canvas.Canvas(buf, pagesize=letter)
     m = 54
@@ -109,7 +109,14 @@ def build(d, forms_attached, pending_states, tax_lines, today):
         for ln in (tax_lines or [])[:5]:
             row("Note", str(ln)[:200])
 
-    # signature block: the customer confirms these details in HelloSign
+    if not signed:  # no tax form to sign, so the customer isn't asked to sign the details either
+        y = max(y - 20, 150)
+        c.setFillColorRGB(*GREY); c.setFont(FONT, 9)
+        c.drawString(m, y, "Submitted online. No tax form was needed, so no signature was asked for.")
+        c.save()
+        return buf.getvalue(), []
+
+    # signature block: the customer confirms these details
     y = max(y - 20, 150)
     c.setFillColorRGB(*INK); c.setFont(FONT, 10)
     c.drawString(m, y, "I confirm the account details above are correct.")

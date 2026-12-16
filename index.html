@@ -438,11 +438,10 @@ function go(n){
 const needsTax = () => states().length > 0;
 const isTaxable = () => needsTax() && radio("tx") === "taxable";
 const skipTax = () => isTaxable() || !needsTax();
-const noTaxText = s => NOTAX.includes(s) ? `${NAME[s]} has no sales tax, so no tax form is needed.` : `B&C doesn't collect sales tax in ${NAME[s]}, so no tax form is needed.`;
 function taxUI(){
   const s = val("ss"), need = needsTax();
   $("txWrap").classList.toggle("hidden", !need);
-  $("noTaxNote").innerHTML = s && !need ? `<div class="note ok"><b>${esc(NAME[s])}: no sales tax form needed</b>${esc(noTaxText(s))} You can skip the tax questions.</div>` : "";
+  $("noTaxNote").innerHTML = s && !need ? `<div class="note ok"><b>${esc(NAME[s])}: no sales tax form needed</b></div>` : "";
 }
 document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => go(+b.dataset.back === 3 && skipTax() ? 2 : +b.dataset.back));
 document.querySelectorAll("[data-next]").forEach(b => b.onclick = () => { if (check(cur)) { if (cur === 1) copyBilling(); let n = +b.dataset.next; if (n === 3 && skipTax()) n = 4; if (n === 4) build(); go(n); } });
@@ -499,7 +498,7 @@ function build(){
   else if (use === "none") notes.push(`<div class="note ok"><b>No tax form needed</b>We'll add sales tax to your orders where it applies.</div>`);
   plan.forEach(p => {
     const n = esc(NAME[p.st]);
-    if (p.k === "none") notes.push(`<div class="note ok"><b>${n}: no sales tax form needed</b>${esc(noTaxText(p.st))}</div>`);
+    if (p.k === "none") notes.push(`<div class="note ok"><b>${n}: no sales tax form needed</b></div>`);
     if (p.k === "reg") notes.push(`<div class="note warn"><b>${n}: registration needed first</b>Since you're not registered in ${n}, this exemption needs a ${n} sales tax registration. Until then we'll add sales tax there, and your salesperson can help once you have it.</div>`);
     if (p.k === "tax") notes.push(`<div class="note warn"><b>${n}: sales tax applies</b>${esc(p.why)}, so we'll add sales tax to those orders.</div>`);
     if (p.k === "ask") notes.push(`<div class="note warn"><b>${n}: our tax team will reach out</b>We'll contact you about the right form for this.</div>`);
@@ -584,13 +583,14 @@ function finish(){
     if (p.k === "reg") return `${n}: not registered there, so charge tax until they register.`;
     if (p.k === "tax") return `${n}: charge tax (${p.why}).`;
     if (p.k === "ask") return `${n}: send to the tax department for the right form.`;
-    return `${n}: no sales tax form needed. ${NOTAX.includes(p.st) ? "No sales tax in that state." : "B&C doesn't collect sales tax there."}`;
+    return `${n}: no sales tax form needed.`;
   });
   if (taxable) lines.push("Customer chose a taxable account: charge sales tax. No exemption form needed.");
   else if (!noTax && radio("use") === "none") lines.push("Customer asked to be charged sales tax.");
   $("doneH").textContent = val("cn") ? `Thank you, ${val("cn").split(" ")[0]}` : "You're all set";
-  if (isLoc()) $("doneP").textContent = `We've sent the details${forms.length ? " and signed form" + (forms.length > 1 ? "s" : "") : ""} for your new location to ${rep || "your B&C salesperson"}. They'll add it to ${val("co")}'s account and be in touch.`;
-  else $("doneP").textContent = taxable ? `Your account will be set up as taxable, so sales tax will be added to your orders. We've let ${rep || "your B&C salesperson"} know, and they'll be in touch.` : `We've sent your details${forms.length ? " and signed form" + (forms.length > 1 ? "s" : "") : ""} to ${rep || "your B&C salesperson"}. They'll finish setting up ${val("co")}'s account and be in touch.`;
+  const nSig = forms.filter(f => f.k === "sign").length;
+  if (isLoc()) $("doneP").textContent = `We've sent the details${nSig ? " and signed form" + (nSig > 1 ? "s" : "") : ""} for your new location to ${rep || "your B&C salesperson"}. They'll add it to ${val("co")}'s account and be in touch.`;
+  else $("doneP").textContent = taxable ? `Your account will be set up as taxable, so sales tax will be added to your orders. We've let ${rep || "your B&C salesperson"} know, and they'll be in touch.` : `We've sent your details${nSig ? " and signed form" + (nSig > 1 ? "s" : "") : ""} to ${rep || "your B&C salesperson"}. They'll finish setting up ${val("co")}'s account and be in touch.`;
   $("mailOut").innerHTML = `
     <p><span class="k">To</span>${esc(to)}</p>
     <p><span class="k">Subject</span>${isLoc() ? "New location" : "New account"}: ${esc(val("co"))}${forms.length ? " (" + esc(forms.map(f=>f.form).join(", ")) + ")" : ""}</p>
@@ -674,22 +674,24 @@ if (location.protocol.startsWith("http") && !location.hostname.endsWith("claude.
   const oldBuild = build;
   build = function(){
     oldBuild();
-    /* every customer signs: the account details sheet always goes first, then any tax forms */
+    /* the customer signs only when a state form needs a signature; otherwise they just submit their details */
+    const needSig = forms.some(f => f.k === "sign");
     $("formArea").classList.remove("hidden");
-    $("padWrap").classList.remove("hidden");
+    $("padWrap").classList.toggle("hidden", !needSig);
     if (!$("consentA")) $("sig").parentElement.insertAdjacentHTML("beforeend", `<label class="opt" style="margin-top:12px;display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="consentA" style="margin-top:3px"><span>I agree to sign these documents electronically. My drawn signature placed on them has the same effect as my handwritten signature.</span></label>`);
     $("flag").textContent = "SIGN HERE";
-    $("s4h").textContent = "Review and sign";
-    if (!forms.some(f => f.k === "sign")) $("s4lead").textContent = "Look over your account details, then sign to confirm them.";
+    $("flag").classList.toggle("hidden", !needSig);
+    $("s4h").textContent = needSig ? "Review and sign" : "Review and submit";
+    if (!needSig) $("s4lead").textContent = "Look over your account details, then submit them.";
     $("padHint").textContent = forms.some(f => f.k === "sign") ? "The state form needs your printed name and title beside the signature." : "Your printed name and title go beside your signature.";
-    $("submit").textContent = "Sign and finish";
+    $("submit").textContent = needSig ? "Sign and finish" : "Submit";
     const loc = isLoc();
     const sheet = loc ? [["Company", val("co")], ["Account number", val("an") || "Not given"], ["New location", `${val("sa")}, ${val("sc")}, ${val("ss")} ${val("sz")}`],
       ["Phone", val("cp")], ["Email", val("ce")], ["Delivery, Mon to Thu", val("dh1")], ["Delivery, Friday", val("dh2")], ["Lift gate", radio("lg")]]
       : [["Company", val("co")], ["Billing address", `${val("ba")}, ${val("bci")}, ${val("bs")} ${val("bz")}`],
       ["Ship to", `${val("sa")}, ${val("sc")}, ${val("ss")} ${val("sz")}`], ["Phone", val("cp")], ["Email", val("ce") || "None"], ["Pays by credit card", radio("cc")],
       ...(val("cf") ? [["Fax", val("cf")]] : []), ["Delivery, Mon to Thu", val("dh1")], ["Delivery, Friday", val("dh2")], ["Lift gate", radio("lg")]];
-    if (loc && !forms.some(f => f.k === "sign")) $("s4lead").textContent = "Look over your new location's details, then sign to confirm them.";
+    if (loc && !needSig) $("s4lead").textContent = "Look over your new location's details, then submit them.";
     $("picks").insertAdjacentHTML("afterbegin", `<div class="formpick"><div class="ic" aria-hidden="true"></div><div><div class="t">${loc ? "New location information" : "New account information"}</div><div class="s">Your details for B&amp;C</div></div><span class="sp"></span><button class="link" id="acctBtn" aria-expanded="false">Show details</button></div>
       <div id="acctPv" class="hidden"><div class="sheet">${sheet.map(([k,v]) => `<div style="display:flex;gap:12px;padding:4px 0"><span style="min-width:150px;color:#6b7279">${esc(k)}</span><b style="font-weight:500">${esc(v)}</b></div>`).join("")}</div></div>`);
     $("acctBtn").onclick = () => { const open = $("acctPv").classList.toggle("hidden"); $("acctBtn").textContent = open ? "Show details" : "Hide details"; $("acctBtn").setAttribute("aria-expanded", String(!open)); };
@@ -702,6 +704,7 @@ if (location.protocol.startsWith("http") && !location.hostname.endsWith("claude.
         extra.push(`<div style="margin-bottom:14px"><label for="homeA">State where you're registered for sales tax</label><input id="homeA" placeholder="For example: New York"></div>`);
     }
     $("fields").insertAdjacentHTML("beforeend", extra.join(""));
+    $("signbox").classList.toggle("hidden", !needSig && !$("fields").textContent.trim());
   };
 
   /* crop the drawn signature to its ink, so it fills the signature box on the forms */
@@ -725,10 +728,13 @@ if (location.protocol.startsWith("http") && !location.hostname.endsWith("claude.
     if ($("feinA") && !/^\d{2}-?\d{7}$/.test($("feinA").value.trim())) miss.push("your federal EIN (9 digits)");
     if ($("sellA") && !$("sellA").value.trim()) miss.push("what you sell");
     if ($("homeA") && !$("homeA").value.trim()) miss.push("the state where you're registered");
-    if (!val("cn")) miss.push("your printed name");
-    if (!val("ct")) miss.push("your title");
-    if (!drew) miss.push("your signature");
-    if (!$("consentA")?.checked) miss.push("your agreement to sign electronically");
+    const needSig = forms.some(f => f.k === "sign");
+    if (needSig) {
+      if (!val("cn")) miss.push("your printed name");
+      if (!val("ct")) miss.push("your title");
+      if (!drew) miss.push("your signature");
+      if (!$("consentA")?.checked) miss.push("your agreement to sign electronically");
+    }
     $("e4").textContent = miss.length ? "Please add " + miss.join(", ") + "." : "";
     if (miss.length) return;
 
@@ -747,7 +753,7 @@ if (location.protocol.startsWith("http") && !location.hostname.endsWith("claude.
       if (p.k === "reg") return `${n}: not registered there, so charge tax until they register.`;
       if (p.k === "tax") return `${n}: charge tax (${p.why}).`;
       if (p.k === "ask") return `${n}: send to the tax department for the right form.`;
-      return `${n}: no sales tax form needed. ${NOTAX.includes(p.st) ? "No sales tax in that state." : "B&C doesn't collect sales tax there."}`;
+      return `${n}: no sales tax form needed.`;
     });
     plan.filter(p => p.k === "copy").forEach(p => summary.push(`${NAME[p.st]}: customer to email a copy of their ${p.title}.`));
     const noTax = !needsTax();
@@ -762,28 +768,28 @@ if (location.protocol.startsWith("http") && !location.hostname.endsWith("claude.
       delivery_mon_thu: val("dh1"), delivery_fri: val("dh2"), lift_gate: radio("lg"),
       taxable, use: taxable || noTax ? "" : radio("use"), sign_states: forms.filter(f => f.k === "sign").map(f => f.st),
       registered, tax_ids: taxIds, business_type: noTax ? "" : BT[val("bt")] || "", tax_summary: summary,
-      sells, home_state: home, fein, start_date: startDate, signer_name: val("cn"), signer_title: val("ct"),
-      signature_png: cropSig(), consent: true,
+      sells, home_state: home, fein, start_date: startDate, signer_name: needSig ? val("cn") : "", signer_title: needSig ? val("ct") : "",
+      signature_png: needSig ? cropSig() : "", consent: needSig,
     };
-    const btn = $("submit"); btn.disabled = true; btn.textContent = "Signing…";
+    const btn = $("submit"); btn.disabled = true; btn.textContent = needSig ? "Signing…" : "Sending…";
     try {
       const r = await fetch("/api/sign", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)});
       const out = await r.json();
       if (out.error === "email_failed") {  /* the signed copy didn't go out: give it to the customer so it isn't lost */
         const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(out.pdf_b64), c => c.charCodeAt(0))], {type: "application/pdf"}));
-        $("e4").innerHTML = `We couldn't email your signed forms. Please <a href="${url}" download="${esc(out.filename)}">download them here</a> and email them to ${esc(rep || "your salesperson")}, or try again in a few minutes.`;
+        $("e4").innerHTML = `We couldn't email your ${needSig ? "signed forms" : "details"}. Please <a href="${url}" download="${esc(out.filename)}">download them here</a> and email them to ${esc(rep || "your salesperson")}, or try again in a few minutes.`;
         return;
       }
       if (!r.ok) throw new Error(out.error === "email_not_ready" ? "Online signing isn't switched on yet. Please ask your salesperson for the forms." : out.error === "too_many" ? "Too many tries from this connection. Please wait a bit and try again." : out.error === "missing" ? "Please fill in everything marked above, then try again." : "Something went wrong signing your form. Please try again.");
       finish();
       if (out.pdf_b64) {  /* test mode: let the tester check the signed packet */
         const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(out.pdf_b64), c => c.charCodeAt(0))], {type: "application/pdf"}));
-        $("doneP").insertAdjacentHTML("afterend", `<p class="hint" style="margin-top:12px">Test mode: <a href="${url}" download="${esc(out.filename)}">download the signed copy</a>${out.emailed ? ". A copy was also emailed to the salesperson." : ". Email isn't set up yet, so nothing was emailed."}</p>`);
+        $("doneP").insertAdjacentHTML("afterend", `<p class="hint" style="margin-top:12px">Test mode: <a href="${url}" download="${esc(out.filename)}">download the copy</a>${out.emailed ? ". A copy was also emailed to the salesperson." : ". Email isn't set up yet, so nothing was emailed."}</p>`);
       }
     } catch (err) {
       $("e4").textContent = err.message;
     } finally {
-      btn.disabled = false; btn.textContent = "Sign and finish";
+      btn.disabled = false; btn.textContent = needSig ? "Sign and finish" : "Submit";
     }
   };
 }

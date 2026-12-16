@@ -25,7 +25,7 @@ from zoneinfo import ZoneInfo
 
 TEST_MODE = os.environ.get("TEST_MODE", "1") != "0"
 REP_DOMAIN = os.environ.get("ALLOWED_REP_DOMAIN", "bcpkg.com").lower()
-REQUIRED = ["rep_email", "company", "street", "city", "state", "zip", "signer_name"]
+REQUIRED = ["rep_email", "company", "street", "city", "state", "zip"]
 
 
 RECENT = {}  # ip -> list of sign times, to keep the email from being misused
@@ -45,11 +45,6 @@ def sign(answers, ip, agent):
     rep = answers["rep_email"].strip().lower()
     if not re.fullmatch(r"[^@\s]+@" + re.escape(REP_DOMAIN), rep):
         return 400, {"error": "rep_email must be a B&C address"}
-    sig_png = sign_local.decode_png(answers.get("signature_png"))
-    if not sig_png:
-        return 400, {"error": "missing", "fields": ["signature"]}
-    if not answers.get("consent"):
-        return 400, {"error": "missing", "fields": ["consent"]}
     if not TEST_MODE and not sign_local.email_ready():
         return 503, {"error": "email_not_ready"}  # live signing needs email, since the email is the only copy
     if _too_many(ip):
@@ -70,10 +65,18 @@ def sign(answers, ip, agent):
             continue
         keys.append(key); key_states.append(st)
 
+    # a signature is asked for only when a state form needs one; otherwise the details go unsigned
+    signed = bool(keys)
+    sig_png = sign_local.decode_png(answers.get("signature_png")) if signed else None
+    if signed:
+        missing = [k for k, v in (("signer_name", answers.get("signer_name")), ("signature", sig_png), ("consent", answers.get("consent"))) if not (str(v).strip() if isinstance(v, str) else v)]
+        if missing:
+            return 400, {"error": "missing", "fields": missing}
+
     titles = [CONFIG["forms"][k]["title"] for k in keys]
     date_text, signed_et, signed_utc = sign_local.now_texts()
-    sheet, sheet_fields = account_sheet.build(answers, titles, pending, answers.get("tax_summary") or [], date_text)
-    docs = [sign_local.stamp(sheet, sheet_fields, sig_png, date_text)]
+    sheet, sheet_fields = account_sheet.build(answers, titles, pending, answers.get("tax_summary") or [], date_text, signed=signed)
+    docs = [sign_local.stamp(sheet, sheet_fields, sig_png, date_text) if signed else sheet]
     for i, key in enumerate(keys):
         data = dict(answers, tax_id=tax_ids.get(key_states[i]) or answers.get("tax_id", ""),
                     bc_nj_tax_id=os.environ.get("BC_NJ_TAX_ID", ""))
@@ -88,24 +91,24 @@ def sign(answers, ip, agent):
             ("Browser", (agent or "")[:180]), ("Documents", "; ".join(["New location information" if answers.get("flow") == "location" else "New account information"] + titles)),
             ("Agreement", sign_local.CONSENT), ("Fingerprint (SHA-256)", fingerprint),
             ("Mode", "TEST, not for real use" if TEST_MODE else "Live")]
-    record = sign_local.record_page({"rows": rows}, sig_png)
-    final = sign_local.packet([signed_only], record)
+    final = sign_local.packet([signed_only], sign_local.record_page({"rows": rows}, sig_png)) if signed else signed_only
     name = re.sub(r"[^A-Za-z0-9 &.-]+", "", answers["company"]).strip()[:60] or "Customer"
     loc = answers.get("flow") == "location"
     kind = "new location" if loc else "new account"
-    filename = f"{name} - B&C {kind} - signed.pdf"
-    print(f"signed packet {fingerprint[:12]} docs={len(docs)} test={TEST_MODE} email_ready={sign_local.email_ready()}", flush=True)
+    filename = f"{name} - B&C {kind}" + (" - signed.pdf" if signed else ".pdf")
+    print(f"{'signed' if signed else 'unsigned'} packet {fingerprint[:12]} docs={len(docs)} test={TEST_MODE} email_ready={sign_local.email_ready()}", flush=True)
 
     emailed = False
     if sign_local.email_ready():
-        subject = ("TEST - " if TEST_MODE else "") + f"{answers['company']} - B&C {kind} forms, signed"
+        subject = ("TEST - " if TEST_MODE else "") + f"{answers['company']} - B&C {kind} " + ("forms, signed" if signed else "details")
         if TEST_MODE:  # tests go to the salesperson only
             to, cc = [rep], []
         else:
             to, cc = ([customer], [rep]) if customer and customer.lower() != rep else ([rep], [])
         text = (("Thank you for adding a new location to your B&C Industries account.\n\n" if loc else
                  "Thank you for setting up your account with B&C Industries.\n\n") +
-                f"The signed forms for {answers['company']} are attached. Signed by {who} on {signed_et}.\n\n"
+                (f"The signed forms for {answers['company']} are attached. Signed by {who} on {signed_et}.\n\n" if signed else
+                 f"The account details for {answers['company']} are attached, submitted on {signed_et}. No tax form was needed, so nothing needed a signature.\n\n") +
                 f"Your salesperson is {rep}.")
         for attempt in (1, 2):  # the email is the only copy, so try twice before giving up
             try:
