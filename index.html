@@ -236,8 +236,8 @@ details.rep summary{cursor:pointer;font-weight:600;color:var(--mute);font-size:1
             <label class="opt"><input type="radio" name="use" value="pack"><span>Packaging the products we sell<small>Boxes, mailers and fill that go out with your products</small></span></label>
             <label class="opt"><input type="radio" name="use" value="mfg"><span>Making our products<small>Materials that become part of something you manufacture</small></span></label>
             <label class="opt"><input type="radio" name="use" value="mach"><span>Running our manufacturing<small>Machinery or equipment used on your production line</small></span></label>
-            <label class="opt"><input type="radio" name="use" value="food"><span>Take-out food containers<small>Cups, lids and wrappers for food that leaves your restaurant (Massachusetts)</small></span></label>
-            <label class="opt"><input type="radio" name="use" value="np"><span>Our non-profit's own use<small>New Jersey and New York</small></span></label>
+            <label class="opt"><input type="radio" name="use" value="food"><span>Take-out food containers<small>Cups, lids, wrappers and cup holders for food or drinks that leave your restaurant. Not napkins, straws or stirrers.</small></span></label>
+            <label class="opt"><input type="radio" name="use" value="np"><span>Our non-profit's own use<small>Supplies your non-profit uses for its own work</small></span></label>
             <label class="opt"><input type="radio" name="use" value="none"><span>None of these<small>We'll pay sales tax</small></span></label>
           </div></div>
         <div id="regBox"></div>
@@ -464,8 +464,19 @@ function check(n){
 }
 
 const states = () => [...new Set([val("ss"), radio("pu")].filter(s => s && RULES[s]))];
+/* show only the uses the guide covers for this address (and pickup warehouse); e.g. food containers only in MA */
+const GUIDE_MFG = ["GA","MA","NJ","NY","OH","PA","TX"];
+const useOk = u => u === "none" || states().some(s => RULES[s][u] && (u !== "mfg" || GUIDE_MFG.includes(s)));
+function useUI(){
+  document.querySelectorAll('#useBox input[name=use]').forEach(r => {
+    const ok = useOk(r.value);
+    r.closest(".opt").classList.toggle("hidden", !ok);
+    if (!ok && r.checked) r.checked = false;
+  });
+}
 function regQs(){
   taxUI();
+  useUI();
   const st = (!radio("use") || radio("use") === "none") ? [] : states();
   const kept = {}; document.querySelectorAll("#regBox input:checked").forEach(r => kept[r.name] = r.value);
   $("regBox").innerHTML = st.map(s => `<div class="q"><span class="lab">Do you have a location, employees or inventory in ${esc(NAME[s])}? <small>Count stock kept at a 3PL warehouse too.</small></span>
@@ -646,13 +657,13 @@ if (location.protocol.startsWith("http") && !location.hostname.endsWith("claude.
       const out = await r.json();
       if (!r.ok) throw new Error(out.error);
       aiPick = out;
-      if (out.confidence === "high" && out.use) {
+      if (out.confidence === "high" && out.use && useOk(out.use)) {
         document.querySelector(`input[name=use][value="${out.use}"]`).checked = true;
         if (out.business_type) $("bt").value = out.business_type;
         regQs();
         $("aiNote").innerHTML = `<div class="note ok"><b>We picked: ${esc(useText(out.use))}</b>${esc(out.reason)} If that's not right, change it below.</div>`;
       } else {
-        $("aiNote").innerHTML = `<div class="note warn"><b>Please check the choices below</b>${out.use ? `It sounds closest to "${esc(useText(out.use))}", but we couldn't tell for sure.` : "We couldn't tell for sure from that."} Pick the one that fits best.</div>`;
+        $("aiNote").innerHTML = `<div class="note warn"><b>Please check the choices below</b>${out.use && useOk(out.use) ? `It sounds closest to "${esc(useText(out.use))}", but we couldn't tell for sure.` : "We couldn't tell for sure from that."} Pick the one that fits best.</div>`;
       }
     } catch (e) {
       aiPick = null;
