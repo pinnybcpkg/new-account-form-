@@ -219,6 +219,12 @@ details.rep summary{cursor:pointer;font-weight:600;color:var(--mute);font-size:1
       <div id="s3" class="hidden">
         <h1>Tell us about your business</h1>
         <p class="lead">This tells us which tax exemption form applies to you.</p>
+        <div id="aiBox" class="hidden" style="margin-bottom:18px">
+          <label for="aiDesc">In your own words, what does your business do, and what will you use our products for?</label>
+          <textarea id="aiDesc" rows="3" maxlength="800" style="width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px" placeholder="For example: we make candles and ship them to gift shops in your boxes"></textarea>
+          <div class="btns" style="justify-content:flex-start;margin-top:8px"><button class="sec" id="aiBtn" type="button">Pick for me</button></div>
+          <div id="aiNote"></div>
+        </div>
         <label for="bt">What best describes your business?</label>
         <select id="bt"><option value="">Choose one</option><option value="mfr">Manufacturer</option><option value="retail">Retailer or online store</option><option value="whsl">Wholesaler or distributor</option><option value="3pl">3PL or fulfillment warehouse</option><option value="np">Non-profit organization</option><option value="restaurant">Restaurant or food service</option><option value="other">Other</option></select>
         <div class="q"><span class="lab">What will you use our products for?</span>
@@ -586,7 +592,7 @@ function finish(){
     ${lines.map(l => `<p>${esc(l)}</p>`).join("")}`;
   go(5);
 }
-$("again").onclick = () => { ["co","an","cn","ct","ce","cp","cf","ba","bci","bz","sa","sc","sz","dh1","dh2"].forEach(id => $(id).value = ""); $("ss").value = ""; $("bs").value = ""; $("same").checked = false; document.querySelectorAll('input[name=lg], input[name=cc]').forEach(r => r.checked = false); $("bt").value = ""; document.querySelectorAll('input[name=use]').forEach(r => r.checked = false); document.querySelector('input[name=pu][value=""]').checked = true; document.querySelector('input[name=tx][value=exempt]').checked = true; regQs(); go(1); };
+$("again").onclick = () => { if ($("aiNote")) $("aiNote").innerHTML = ""; ["aiDesc","co","an","cn","ct","ce","cp","cf","ba","bci","bz","sa","sc","sz","dh1","dh2"].forEach(id => $(id).value = ""); $("ss").value = ""; $("bs").value = ""; $("same").checked = false; document.querySelectorAll('input[name=lg], input[name=cc]').forEach(r => r.checked = false); $("bt").value = ""; document.querySelectorAll('input[name=use]').forEach(r => r.checked = false); document.querySelector('input[name=pu][value=""]').checked = true; document.querySelector('input[name=tx][value=exempt]').checked = true; regQs(); go(1); };
 
 /* sample customer */
 $("fillDemo").onclick = () => {
@@ -614,6 +620,32 @@ if (location.protocol.startsWith("http") && !location.hostname.endsWith("claude.
   if (q.get("type") === "location") { document.querySelector('input[name=ac][value=loc]').checked = true; setFlow(); }
   if (rep && okMail(rep)) { view("vCust"); go(1); }
   else { rep = ""; view("vRep"); }
+  /* AI help picking the form: the server reads the customer's description; the rules still decide the form */
+  let aiPick = null;
+  fetch("/health").then(r => r.json()).then(h => { if (h.ai_ready) $("aiBox").classList.remove("hidden"); }).catch(() => {});
+  const useText = u => document.querySelector(`input[name=use][value="${u}"]`)?.nextElementSibling?.firstChild?.textContent?.trim() || u;
+  $("aiBtn").onclick = async () => {
+    const d = $("aiDesc").value.trim();
+    if (d.length < 8) { $("aiNote").innerHTML = `<div class="note warn">Tell us a little more about your business first.</div>`; return; }
+    const b = $("aiBtn"); b.disabled = true; b.textContent = "Thinking…";
+    try {
+      const r = await fetch("/api/suggest", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({description: d, states: [val("ss"), radio("pu")].filter(Boolean)})});
+      const out = await r.json();
+      if (!r.ok) throw new Error(out.error);
+      aiPick = out;
+      if (out.confidence === "high" && out.use) {
+        document.querySelector(`input[name=use][value="${out.use}"]`).checked = true;
+        if (out.business_type) $("bt").value = out.business_type;
+        regQs();
+        $("aiNote").innerHTML = `<div class="note ok"><b>We picked: ${esc(useText(out.use))}</b>${esc(out.reason)} If that's not right, change it below.</div>`;
+      } else {
+        $("aiNote").innerHTML = `<div class="note warn"><b>Please check the choices below</b>${out.use ? `It sounds closest to "${esc(useText(out.use))}", but we couldn't tell for sure.` : "We couldn't tell for sure from that."} Pick the one that fits best.</div>`;
+      }
+    } catch (e) {
+      aiPick = null;
+      $("aiNote").innerHTML = `<div class="note warn">We couldn't check that just now. Please pick the option below that fits best.</div>`;
+    } finally { b.disabled = false; b.textContent = "Pick for me"; }
+  };
   $("mkLink").onclick = () => {
     const e = val("repEmail").toLowerCase(); $("repErr").textContent = "";
     if (!/^[^\s@]+@bcpkg\.com$/.test(e)) { $("repErr").textContent = "Type your full B&C email address."; return; }
@@ -705,6 +737,7 @@ if (location.protocol.startsWith("http") && !location.hostname.endsWith("claude.
     });
     plan.filter(p => p.k === "copy").forEach(p => summary.push(`${NAME[p.st]}: customer to email a copy of their ${p.title}.`));
     if (!taxable && radio("use") === "none") summary.push("Customer asked to be charged sales tax.");
+    if (!taxable && aiPick?.use) summary.push(`AI suggested "${useText(aiPick.use)}" (${aiPick.confidence === "high" ? "sure" : "not sure"}); customer's final choice: "${useText(radio("use"))}".`);
     const body = {
       flow: isLoc() ? "location" : "new", account_number: isLoc() ? val("an") : "",
       rep_email: rep, company: val("co"), signer_email: val("ce"), phone: val("cp"), fax: isLoc() ? "" : val("cf"),

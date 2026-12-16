@@ -20,6 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from fill import fill, pick_form, CONFIG
 import account_sheet
 import sign_local
+import ai_pick
 from zoneinfo import ZoneInfo
 
 TEST_MODE = os.environ.get("TEST_MODE", "1") != "0"
@@ -138,11 +139,42 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
         elif path == "/health":
-            self._send(200, {"ok": True, "test_mode": TEST_MODE, "email_ready": sign_local.email_ready()})
+            self._send(200, {"ok": True, "test_mode": TEST_MODE, "email_ready": sign_local.email_ready(), "ai_ready": ai_pick.ready()})
         elif path == "/api/test-email" and TEST_MODE:
             self._send(*self._test_email())
         else:
             self._send(404, {"error": "not found"})
+
+    SUGGESTS = {}
+
+    def _suggest(self):
+        """AI reads the customer's description and suggests which use and business type fit."""
+        if not ai_pick.ready():
+            return 503, {"error": "ai_not_ready"}
+        try:
+            n = int(self.headers.get("Content-Length", 0))
+            if n > 20_000:
+                return 413, {"error": "too_large"}
+            body = json.loads(self.rfile.read(n) or b"{}")
+        except Exception:
+            return 400, {"error": "bad_request"}
+        desc = str(body.get("description", "")).strip()
+        if len(desc) < 8:
+            return 400, {"error": "too_short"}
+        ip = (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
+        now = datetime.datetime.now().timestamp()
+        hits = [t for t in Handler.SUGGESTS.get(ip, []) if now - t < 3600]
+        if len(hits) >= 20:
+            return 429, {"error": "too_many"}
+        Handler.SUGGESTS[ip] = hits + [now]
+        states = [str(s).upper()[:2] for s in (body.get("states") or [])][:3]
+        try:
+            out = ai_pick.pick(desc, states)
+        except Exception as e:  # the customer just picks by hand
+            print(f"ai pick failed: {type(e).__name__}: {str(e)[:200]}", flush=True)
+            return 502, {"error": "ai_failed"}
+        print(f"ai pick use={out['use']} type={out['business_type']} conf={out['confidence']}", flush=True)
+        return 200, out
 
     TEST_SENDS = []
 
@@ -173,7 +205,10 @@ class Handler(BaseHTTPRequestHandler):
             return 502, {"error": "email_failed", "detail": str(e)[:300]}
 
     def do_POST(self):
-        if urllib.parse.urlsplit(self.path).path != "/api/sign":
+        path = urllib.parse.urlsplit(self.path).path
+        if path == "/api/suggest":
+            return self._send(*self._suggest())
+        if path != "/api/sign":
             return self._send(404, {"error": "not found"})
         try:
             n = int(self.headers.get("Content-Length", 0))
