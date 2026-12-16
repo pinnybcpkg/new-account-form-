@@ -147,7 +147,7 @@ details.rep summary{cursor:pointer;font-weight:600;color:var(--mute);font-size:1
   <section id="custView">
     <div class="card">
       <ol class="steps" id="steps" aria-label="Progress">
-        <li class="on">1<span id="st1"> · Your company</span></li><li>2<span id="st2"> · Shipping</span></li><li>3<span> · Your business</span></li><li>4<span> · Review and sign</span></li>
+        <li class="on">1<span id="st1"> · Your company</span></li><li>2<span id="st2"> · Shipping</span></li><li>3<span> · Your business</span></li><li>4<span id="st4"> · Review and sign</span></li>
       </ol>
 
       <div id="s1">
@@ -682,6 +682,7 @@ if (location.protocol.startsWith("http") && !location.hostname.endsWith("claude.
     $("flag").textContent = "SIGN HERE";
     $("flag").classList.toggle("hidden", !needSig);
     $("s4h").textContent = needSig ? "Review and sign" : "Review and submit";
+    $("st4").textContent = needSig ? " · Review and sign" : " · Review and submit";
     if (!needSig) $("s4lead").textContent = "Look over your account details, then submit them.";
     $("padHint").textContent = forms.some(f => f.k === "sign") ? "The state form needs your printed name and title beside the signature." : "Your printed name and title go beside your signature.";
     $("submit").textContent = needSig ? "Sign and finish" : "Submit";
