@@ -260,7 +260,7 @@ details.rep summary{cursor:pointer;font-weight:600;color:var(--mute);font-size:1
                 <div><label for="ct">Title</label><input id="ct" autocomplete="organization-title" placeholder="Owner, Manager..."></div>
                 <div class="full"><label for="sig">Your signature <small>draw with your finger or mouse</small></label>
                 <canvas id="sig" tabindex="0" aria-label="Signature pad"></canvas>
-                <div class="padrow"><span class="hint" style="margin:0">The state form needs your printed name and title beside the signature.</span><button class="link" id="clr">Clear</button></div>
+                <div class="padrow"><span class="hint" id="padHint" style="margin:0">The state form needs your printed name and title beside the signature.</span><button class="link" id="clr">Clear</button></div>
               </div></div>
             </div>
           </div>
@@ -681,6 +681,7 @@ if (location.protocol.startsWith("http") && !location.hostname.endsWith("claude.
     $("flag").textContent = "SIGN HERE";
     $("s4h").textContent = "Review and sign";
     if (!forms.some(f => f.k === "sign")) $("s4lead").textContent = "Look over your account details, then sign to confirm them.";
+    $("padHint").textContent = forms.some(f => f.k === "sign") ? "The state form needs your printed name and title beside the signature." : "Your printed name and title go beside your signature.";
     $("submit").textContent = "Sign and finish";
     const loc = isLoc();
     const sheet = loc ? [["Company", val("co")], ["Account number", val("an") || "Not given"], ["New location", `${val("sa")}, ${val("sc")}, ${val("ss")} ${val("sz")}`],
