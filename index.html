@@ -178,11 +178,6 @@ details.rep summary{cursor:pointer;font-weight:600;color:var(--mute);font-size:1
             <label class="opt"><input type="radio" name="cc" value="Yes"> Yes</label>
             <label class="opt"><input type="radio" name="cc" value="No"> No</label>
           </div></div>
-        <label style="margin-top:18px" id="txLab">How should we handle sales tax?</label>
-        <div class="opts" id="txBox">
-          <label class="opt"><input type="radio" name="tx" value="exempt" checked><span>We're tax-exempt<small>We'll help you pick and sign the right exemption form</small></span></label>
-          <label class="opt"><input type="radio" name="tx" value="taxable"><span>I will pay tax, make my account taxable<small>No form needed. We'll charge sales tax on your orders</small></span></label>
-        </div>
         <div id="e1" class="err"></div>
         <div class="btns"><span></span><button class="pri" data-next="2">Continue</button></div>
       </div>
@@ -212,6 +207,14 @@ details.rep summary{cursor:pointer;font-weight:600;color:var(--mute);font-size:1
             <label class="opt"><input type="radio" name="pu" value="NJ"> Yes, in NJ</label>
             <label class="opt"><input type="radio" name="pu" value="PA"> Yes, in PA</label>
           </div></div>
+        <div id="noTaxNote" style="margin-top:18px"></div>
+        <div id="txWrap" class="hidden">
+        <label style="margin-top:18px" id="txLab">How should we handle sales tax?</label>
+        <div class="opts" id="txBox">
+          <label class="opt"><input type="radio" name="tx" value="exempt" checked><span>We're tax-exempt<small>We'll help you pick and sign the right exemption form</small></span></label>
+          <label class="opt"><input type="radio" name="tx" value="taxable"><span>I will pay tax, make my account taxable<small>No form needed. We'll charge sales tax on your orders</small></span></label>
+        </div>
+        </div>
         <div id="e2" class="err"></div>
         <div class="btns"><button class="sec" data-back="1">Back</button><button class="pri" data-next="3">Continue</button></div>
       </div>
@@ -431,9 +434,18 @@ function go(n){
   if (n === 4) sizePad();
   window.scrollTo({top:0});
 }
-const isTaxable = () => radio("tx") === "taxable";
-document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => go(+b.dataset.back === 3 && isTaxable() ? 2 : +b.dataset.back));
-document.querySelectorAll("[data-next]").forEach(b => b.onclick = () => { if (check(cur)) { if (cur === 1) copyBilling(); let n = +b.dataset.next; if (n === 3 && isTaxable()) n = 4; if (n === 4) build(); go(n); } });
+/* tax questions only apply where B&C collects sales tax (a state in the guide); elsewhere no form is needed */
+const needsTax = () => states().length > 0;
+const isTaxable = () => needsTax() && radio("tx") === "taxable";
+const skipTax = () => isTaxable() || !needsTax();
+const noTaxText = s => NOTAX.includes(s) ? `${NAME[s]} has no sales tax, so no tax form is needed.` : `B&C doesn't collect sales tax in ${NAME[s]}, so no tax form is needed.`;
+function taxUI(){
+  const s = val("ss"), need = needsTax();
+  $("txWrap").classList.toggle("hidden", !need);
+  $("noTaxNote").innerHTML = s && !need ? `<div class="note ok"><b>${esc(NAME[s])}: no sales tax form needed</b>${esc(noTaxText(s))} You can skip the tax questions.</div>` : "";
+}
+document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => go(+b.dataset.back === 3 && skipTax() ? 2 : +b.dataset.back));
+document.querySelectorAll("[data-next]").forEach(b => b.onclick = () => { if (check(cur)) { if (cur === 1) copyBilling(); let n = +b.dataset.next; if (n === 3 && skipTax()) n = 4; if (n === 4) build(); go(n); } });
 
 function check(n){
   const miss = [];
@@ -454,6 +466,7 @@ function check(n){
 
 const states = () => [...new Set([val("ss"), radio("pu")].filter(s => s && RULES[s]))];
 function regQs(){
+  taxUI();
   const st = (!radio("use") || radio("use") === "none") ? [] : states();
   const kept = {}; document.querySelectorAll("#regBox input:checked").forEach(r => kept[r.name] = r.value);
   $("regBox").innerHTML = st.map(s => `<div class="q"><span class="lab">Do you have a location, employees or inventory in ${esc(NAME[s])}? <small>Count stock kept at a 3PL warehouse too.</small></span>
@@ -475,10 +488,10 @@ function decide(s, use){
 }
 
 function build(){
-  const use = radio("use"), ship = val("ss"), pick = radio("pu");
+  const noTax = !needsTax(), use = noTax ? "" : radio("use"), ship = val("ss"), pick = radio("pu");
   const all = [...new Set([ship, pick].filter(Boolean))];
   const taxable = isTaxable();
-  plan = (taxable || use === "none") ? [] : all.map(s => RULES[s] ? {st:s, ...decide(s, use)} : {st:s, k:"none"});
+  plan = noTax ? all.map(s => ({st:s, k:"none"})) : (taxable || use === "none") ? [] : all.map(s => RULES[s] ? {st:s, ...decide(s, use)} : {st:s, k:"none"});
   forms = plan.filter(p => p.k === "sign" || p.k === "copy");
   const signs = forms.filter(f => f.k === "sign");
   const notes = [];
@@ -486,7 +499,7 @@ function build(){
   else if (use === "none") notes.push(`<div class="note ok"><b>No tax form needed</b>We'll add sales tax to your orders where it applies.</div>`);
   plan.forEach(p => {
     const n = esc(NAME[p.st]);
-    if (p.k === "none") notes.push(`<div class="note ok"><b>${n}: no form needed</b>${NOTAX.includes(p.st) ? `${n} has no sales tax.` : `We don't collect sales tax in ${n} yet.`}</div>`);
+    if (p.k === "none") notes.push(`<div class="note ok"><b>${n}: no sales tax form needed</b>${esc(noTaxText(p.st))}</div>`);
     if (p.k === "reg") notes.push(`<div class="note warn"><b>${n}: registration needed first</b>Since you're not registered in ${n}, this exemption needs a ${n} sales tax registration. Until then we'll add sales tax there, and your salesperson can help once you have it.</div>`);
     if (p.k === "tax") notes.push(`<div class="note warn"><b>${n}: sales tax applies</b>${esc(p.why)}, so we'll add sales tax to those orders.</div>`);
     if (p.k === "ask") notes.push(`<div class="note warn"><b>${n}: our tax team will reach out</b>We'll contact you about the right form for this.</div>`);
@@ -561,7 +574,7 @@ $("submit").onclick = () => {
   if (!miss.length) finish();
 };
 function finish(){
-  const taxable = radio("tx") === "taxable";
+  const taxable = isTaxable(), noTax = !needsTax();
   const to = rep || "your salesperson";
   const files = forms.map((f,i) => f.k === "copy" ? ($("up"+i).files[0]?.name || f.title) : `${f.form} - ${val("co")} - signed.pdf`);
   const lines = plan.map(p => {
@@ -571,10 +584,10 @@ function finish(){
     if (p.k === "reg") return `${n}: not registered there, so charge tax until they register.`;
     if (p.k === "tax") return `${n}: charge tax (${p.why}).`;
     if (p.k === "ask") return `${n}: send to the tax department for the right form.`;
-    return `${n}: no form needed.`;
+    return `${n}: no sales tax form needed. ${NOTAX.includes(p.st) ? "No sales tax in that state." : "B&C doesn't collect sales tax there."}`;
   });
   if (taxable) lines.push("Customer chose a taxable account: charge sales tax. No exemption form needed.");
-  else if (radio("use") === "none") lines.push("Customer asked to be charged sales tax.");
+  else if (!noTax && radio("use") === "none") lines.push("Customer asked to be charged sales tax.");
   $("doneH").textContent = val("cn") ? `Thank you, ${val("cn").split(" ")[0]}` : "You're all set";
   if (isLoc()) $("doneP").textContent = `We've sent the details${forms.length ? " and signed form" + (forms.length > 1 ? "s" : "") : ""} for your new location to ${rep || "your B&C salesperson"}. They'll add it to ${val("co")}'s account and be in touch.`;
   else $("doneP").textContent = taxable ? `Your account will be set up as taxable, so sales tax will be added to your orders. We've let ${rep || "your B&C salesperson"} know, and they'll be in touch.` : `We've sent your details${forms.length ? " and signed form" + (forms.length > 1 ? "s" : "") : ""} to ${rep || "your B&C salesperson"}. They'll finish setting up ${val("co")}'s account and be in touch.`;
@@ -587,7 +600,7 @@ function finish(){
     ${isLoc() ? `<p>Existing account${val("an") ? " #" + esc(val("an")) : ""}, adding a new location</p>` : `<p>Pays by credit card: ${esc(radio("cc"))}${radio("cc") === "Yes" ? " (call for card details)" : ""}</p>
     <p>Bill to: ${esc(val("ba"))}, ${esc(val("bci"))}, ${esc(val("bs"))} ${esc(val("bz"))}</p>`}
     <p>Delivery: Mon to Thu ${esc(val("dh1"))}; Fri ${esc(val("dh2"))}. Lift gate: ${esc(radio("lg"))}.</p>
-    ${taxable ? `<p>Ship to: ${esc(val("sa"))}, ${esc(val("sc"))}, ${esc(val("ss"))} ${esc(val("sz"))}</p>` : `<p>Business: ${esc(BT[val("bt")] || "")}. Use: ${esc(USE[radio("use")] || "pays sales tax")}.</p>
+    ${taxable || noTax ? `<p>Ship to: ${esc(val("sa"))}, ${esc(val("sc"))}, ${esc(val("ss"))} ${esc(val("sz"))}</p>` : `<p>Business: ${esc(BT[val("bt")] || "")}. Use: ${esc(USE[radio("use")] || "pays sales tax")}.</p>
     <p>Ship to: ${esc(val("sa"))}, ${esc(val("sc"))}, ${esc(val("ss"))} ${esc(val("sz"))}${radio("pu") ? "; also picks up in " + esc(radio("pu")) : ""}</p>`}
     ${lines.map(l => `<p>${esc(l)}</p>`).join("")}`;
   go(5);
@@ -733,11 +746,12 @@ if (location.protocol.startsWith("http") && !location.hostname.endsWith("claude.
       if (p.k === "reg") return `${n}: not registered there, so charge tax until they register.`;
       if (p.k === "tax") return `${n}: charge tax (${p.why}).`;
       if (p.k === "ask") return `${n}: send to the tax department for the right form.`;
-      return `${n}: no form needed.`;
+      return `${n}: no sales tax form needed. ${NOTAX.includes(p.st) ? "No sales tax in that state." : "B&C doesn't collect sales tax there."}`;
     });
     plan.filter(p => p.k === "copy").forEach(p => summary.push(`${NAME[p.st]}: customer to email a copy of their ${p.title}.`));
-    if (!taxable && radio("use") === "none") summary.push("Customer asked to be charged sales tax.");
-    if (!taxable && aiPick?.use) summary.push(`AI suggested "${useText(aiPick.use)}" (${aiPick.confidence === "high" ? "sure" : "not sure"}); customer's final choice: "${useText(radio("use"))}".`);
+    const noTax = !needsTax();
+    if (!taxable && !noTax && radio("use") === "none") summary.push("Customer asked to be charged sales tax.");
+    if (!taxable && !noTax && aiPick?.use) summary.push(`AI suggested "${useText(aiPick.use)}" (${aiPick.confidence === "high" ? "sure" : "not sure"}); customer's final choice: "${useText(radio("use"))}".`);
     const body = {
       flow: isLoc() ? "location" : "new", account_number: isLoc() ? val("an") : "",
       rep_email: rep, company: val("co"), signer_email: val("ce"), phone: val("cp"), fax: isLoc() ? "" : val("cf"),
@@ -745,8 +759,8 @@ if (location.protocol.startsWith("http") && !location.hostname.endsWith("claude.
       street: val("sa"), city: val("sc"), state: val("ss"), zip: val("sz"), pickup: radio("pu"),
       pay_method: isLoc() ? "" : radio("cc") === "Yes" ? "Credit card. Call the customer for card details." : "Not by credit card",
       delivery_mon_thu: val("dh1"), delivery_fri: val("dh2"), lift_gate: radio("lg"),
-      taxable, use: taxable ? "" : radio("use"), sign_states: forms.filter(f => f.k === "sign").map(f => f.st),
-      registered, tax_ids: taxIds, business_type: BT[val("bt")] || "", tax_summary: summary,
+      taxable, use: taxable || noTax ? "" : radio("use"), sign_states: forms.filter(f => f.k === "sign").map(f => f.st),
+      registered, tax_ids: taxIds, business_type: noTax ? "" : BT[val("bt")] || "", tax_summary: summary,
       sells, home_state: home, fein, start_date: startDate, signer_name: val("cn"), signer_title: val("ct"),
       signature_png: cropSig(), consent: true,
     };
