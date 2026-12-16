@@ -710,7 +710,8 @@ if (location.protocol.startsWith("http") && !location.hostname.endsWith("claude.
     forms.forEach((f,i) => { if (f.k === "copy" && $("up"+i)) $("up"+i).closest(".file").innerHTML = `<p class="hint">Please email a copy of your ${esc(f.title)} to your salesperson. ${esc(NAME[f.st])} takes your own certificate instead of a signed form.</p>`; });
     const extra = [], signs = forms.filter(f => f.k === "sign");
     if (signs.length) {
-      extra.push(`<div style="margin-bottom:14px"><label for="feinA">Federal EIN</label><input id="feinA" placeholder="NN-NNNNNNN"><p class="hint">Your federal employer ID number. The tax forms ask for it.</p></div>`);
+      /* don't ask for the EIN twice when the state form's own ID field is the FEIN */
+      if (!signs.some(f => /^FEIN/.test(f.id?.label || ""))) extra.push(`<div style="margin-bottom:14px"><label for="feinA">Federal EIN</label><input id="feinA" placeholder="NN-NNNNNNN"><p class="hint">Your federal employer ID number. The tax forms ask for it.</p></div>`);
       extra.push(`<div style="margin-bottom:14px"><label for="sellA">What do you sell?</label><input id="sellA" placeholder="For example: candles and gift sets"><p class="hint">The tax forms ask what your business mainly sells.</p></div>`);
       if (signs.some(f => (f.reg || radio("reg_"+f.st) || "in") !== "in"))
         extra.push(`<div style="margin-bottom:14px"><label for="homeA">State where you're registered for sales tax</label><input id="homeA" placeholder="For example: New York"></div>`);
@@ -752,7 +753,8 @@ if (location.protocol.startsWith("http") && !location.hostname.endsWith("claude.
 
     const taxIds = {}, registered = {};
     const sells = $("sellA")?.value.trim() || "", home = $("homeA")?.value.trim() || "";
-    let fein = ($("feinA")?.value.trim() || "").replace(/^(\d{2})-?(\d{7})$/, "$1-$2"), startDate = "";
+    const feinForm = forms.findIndex(f => f.k === "sign" && /^FEIN/.test(f.id?.label || ""));
+    let fein = ($("feinA")?.value.trim() || (feinForm >= 0 ? $("id" + feinForm)?.value.trim() : "") || "").replace(/^(\d{2})-?(\d{7})$/, "$1-$2"), startDate = "";
     forms.forEach((f,i) => {
       taxIds[f.st] = $("id"+i)?.value.trim() || "";
       registered[f.st] = (f.reg || radio("reg_"+f.st) || "in") === "in";
